@@ -376,9 +376,9 @@ SET_PLAYFIELD			MACRO
 	ELSE
 		move.l	(a0)+,d0
 		add.l	d1,d0		; add xy offset
-		swap	d0
+		swap	d0		; high address
 		move.w	d0,(a1)		; BPLxPTH
-		swap	d0
+		swap	d0		; low address
 		move.w	d0,LONGWORD_SIZE(a1) ; BPLxPTL
 		addq.w	#QUADWORD_SIZE,a1
 	ENDC
@@ -419,10 +419,10 @@ SET_DUAL_PLAYFIELD		MACRO
 	ELSE
 		move.l	(a0)+,d0
 		add.l	d1,d0		; add xy offset
-		swap	d0
+		swap	d0		; high address
 		move.w	d0,(a1)		; BPLxPTH
 		ADDF.W	QUADWORD_SIZE*2,a1
-		swap	d0
+		swap	d0		; low address
 		move.w	d0,LONGWORD_SIZE-(QUADWORD_SIZE*2)(a1) ; BPLxPTL
 	ENDC
 	dbf	d7,\1_set_dual_playfield_loop

@@ -3314,7 +3314,7 @@ update_system_time
 		move.l	d0,d1
 		ext.l	d0
 		add.l	d0,IO_size+TV_SECS(a1)
-		swap	d1		; remainder
+		swap	d1		; division remainder
 		mulu.w	#10000,d1	; convert to microseconds
 		add.l	d1,IO_size+TV_MICRO(a1)
 		CALLLIBS DoIO

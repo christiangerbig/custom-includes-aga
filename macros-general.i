@@ -43,8 +43,8 @@ RASTER_TIME			MACRO
 ; Result
 	move.l	d0,-(a7)
 	move.w	VPOSR-DMACONR(a6),d0
-	swap	d0
-	move.w	VHPOSR-DMACONR(a6),d0
+	swap	d0			; high word: VPOSR
+	move.w	VHPOSR-DMACONR(a6),d0	; low word: VHPOSR
 	and.l	#$3ff00,d0
 	lsr.l	#8,d0
 	cmp.l	rt_rasterlines_number(a3),d0
@@ -2423,13 +2423,13 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		move.w	#\1_y_center,a2
 		moveq	#\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
-		moveq	#-(sine_table_length/4),d1 ; - 90°
+		moveq	#-(sine_table_length/4),d1 ; - cos angle
 		move.l	(a0,d2.w*4),d0	; sin(w)
-		add.w	d2,d1		; y angle - 90°
+		add.w	d2,d1		; y angle - cos angle
 		ext.w	d1
 		move.w	d1,(a1)+	; z vector
-		MULUF.L \1_y_radius*2,d0,d1 ; y'=(yr*sin(w))/2^15
-		swap	d0
+		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W (\3)/8,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
@@ -2454,21 +2454,21 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		move.w	#\1_y_center,a2
 		moveq	#\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
-		moveq	#-(sine_table_length/4),d1 ; - 90+°
+		moveq	#-(sine_table_length/4),d1 ; - cos angle
 		move.l	(a0,d2.w*4),d0 ; sin(w)
-		add.w	d2,d1		; y angle - 90°
+		add.w	d2,d1		; y angle - cos angle
 		bmi.s	\1_get_yz_coordinates_skip2
 		sub.w	d4,d1		; y angle - 180°
 		neg.w	d1
 \1_get_yz_coordinates_skip2
 		move.w	d1,(a1)+	; z vector
-		MULUF.L \1_y_radius*2,d0,d1 ; y'=(yr*sin(w))/2^15
-		swap	d0
+		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W (\3)/8,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
 		add.w	d5,d2		; y distance next bar
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip3
 		sub.w	d3,d2		; reset y angle
 \1_get_yz_coordinates_skip3
@@ -2497,8 +2497,8 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		neg.w	d1
 \1_get_yz_coordinates_skip
 		move.w	d1,(a1)+	; z vector
-		MULUF.L \1_y_radius*2,d0,d1 ; y'=(yr*sin(w))/2^15
-		swap	d0
+		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + center
 		MULUF.W (\3)/8,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
@@ -2562,8 +2562,8 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		add.w	d2,d1		; y angle - 90°
 		ext.w	d1
 		move.w	d1,(a1)+	; z vector
-		MULUF.L \1_y_radius*2,d0,d1 ; y'=(yr*sin(w))/2^15
-		swap	d0
+		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W	(\3)/4,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
@@ -2612,8 +2612,8 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		neg.w	d1
 \1_get_yz_coordinates_skip2
 		move.w	d1,(a1)+	; z vector
-		MULUF.L \1_y_radius*2,d0,d1 ; y' = (yr*sin(w))/2^15
-		swap	d0
+		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
+		swap	d0		; /2^16
 		add.w	a2,d0		; y' + y center
 		MULUF.W	(\3)/4,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
@@ -3147,7 +3147,7 @@ sc_bits
 sc_bits2
 	lsl.l	d1,d6
 	move.l	d6,d1
-	swap.w	d1
+	swap	d1
 	jmp	(a6)
 	CNOP	0,4
 sc_pins2

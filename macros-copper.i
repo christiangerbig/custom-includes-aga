@@ -282,7 +282,7 @@ COP_SET_BITPLANE_POINTERS	MACRO
 			move.l	(a0)+,d0
 			add.l	d1,d0	; add xy offset
 			move.w	d0,LONGWORD_SIZE(a1) ; BPLxPTL
-			swap	d0
+			swap	d0	; high address
 			move.w	d0,(a1)	; BPLxPTH
 			addq.w	#QUADWORD_SIZE,a1
 		ENDC
@@ -303,7 +303,7 @@ COP_SET_BITPLANE_POINTERS	MACRO
 			move.l	(a0)+,d0
 			add.l	d1,d0	; add xy offset
 			move.w	d0,LONGWORD_SIZE(a1) ; BPLxPTL
-			swap	d0
+			swap	d0	; high address
 			move.w	d0,(a1)	; BPLxPTH
 			ADDF.W	QUADWORD_SIZE*2,a1
 		ENDC
@@ -320,7 +320,7 @@ COP_SET_BITPLANE_POINTERS	MACRO
 			move.l	(a0)+,d0
 			add.l	d1,d0	; add xy offset
 			move.w	d0,LONGWORD_SIZE(a2) ; BPLxPTL
-			swap	d0
+			swap	d0	; high address
 			move.w	d0,(a2)	; BPLxPTH
 			ADDF.W	QUADWORD_SIZE*2,a2
 		ENDC
@@ -1203,7 +1203,7 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 \1_translate_image_data_skip10
 	cmp.b	#$80,d1			; change red ?
 	bne.s	\1_translate_image_data_skip11
-	swap	d2
+	swap	d2			; red
 	move.w	d0,d2			; updated red
 	swap	d2			; adjust bits
 	bra.s	\1_set_rgb_nibbles
@@ -1946,7 +1946,7 @@ COPY_TWISTED_BAR		MACRO
 	IFC "B","\0"
 		IFEQ \1_\4-15
 			movem.l	(a1),d0-d3 ; fetch 15 values
-			move.b	d0,\2_\3_size*3(a4)
+			move.b	d0,\2_\3_size*3(a4) ; BPLCON4 high
 			lsr.w	#8,d0
 			move.b	d0,\2_\3_size*2(a4)
 			swap	d0
@@ -1976,7 +1976,7 @@ COPY_TWISTED_BAR		MACRO
 		ENDC
 		IFEQ \1_\4-32
 			movem.l	(a1)+,d0-d3 ; fetch 16 values
-			move.b	d0,\2_\3_size*3(a4)
+			move.b	d0,\2_\3_size*3(a4) ; BPLCON4 high
 			swap	d0
 			move.b	d0,\2_\3_size*1(a4)
 			lsr.l	#8,d0
@@ -2036,7 +2036,7 @@ COPY_TWISTED_BAR		MACRO
 		ENDC
 		IFEQ \1_\4-48
 			movem.l	(a1)+,d0-d3 ; fetch 16 values
-			move.b	d0,\2_\3_size*3(a4)
+			move.b	d0,\2_\3_size*3(a4) ; BPLCON4 high
 			swap	d0
 			move.b	d0,\2_\3_size*1(a4)
 			lsr.l	#8,d0
@@ -2127,7 +2127,7 @@ COPY_TWISTED_BAR		MACRO
 	IFC "W","\0"
 		IFEQ \1_\4-14
 			movem.l	(a1)+,d0-d3 ; fetch 8 values
-			move.w	d0,\2_\3_size*1(a4)
+			move.w	d0,\2_\3_size*1(a4) ; BPLCON4
 			swap	d0
 			move.w	d0,(a4)
 			move.w	d1,\2_\3_size*3(a4)
@@ -2152,7 +2152,7 @@ COPY_TWISTED_BAR		MACRO
 		ENDC
 		IFEQ \1_\4-15
 			movem.l	(a1)+,d0-d3 ; fetch 8 values
-			move.w	d0,\2_\3_size*1(a4)
+			move.w	d0,\2_\3_size*1(a4) ; BPLCON4
 			swap	d0
 			move.w	d0,(a4)
 			move.w	d1,\2_\3_size*3(a4)
