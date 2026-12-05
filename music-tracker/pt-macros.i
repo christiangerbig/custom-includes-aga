@@ -228,7 +228,7 @@ pt_InitSkip2
 	ENDM
 
 
-PT_INIT_FINETUNE_TABLE_STARTS	MACRO
+PT_INIT_FINETUNE_TABLE_POINTERS	MACRO
 ; Input
 ; Result
 ; no return value
