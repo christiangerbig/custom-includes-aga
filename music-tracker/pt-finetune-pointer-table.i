@@ -1,3 +1,3 @@
 	CNOP 0,4
-pt_FtuPeriodTableStarts
+pt_FtuPeriodTablePointers
 	DS.L pt_finetunenum

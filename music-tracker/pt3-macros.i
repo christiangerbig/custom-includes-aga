@@ -497,7 +497,7 @@ pt_FtuLoop
 pt_FtuFound
 	moveq	#0,d0
 	move.b	n_finetune(a2),d0
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d0.w*4),a1		; period table address
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d0
 	sub.b	d7,d0			; number of periods - loop counter = offset in periods table
@@ -570,7 +570,7 @@ pt_ChkTonePorta
 		CNOP 0,4
 pt_SetTonePorta
 		move.b	n_finetune(a2),d0
-		lea	pt_FtuPeriodTableStarts(pc),a1
+		lea	pt_FtuPeriodTablePointers(pc),a1
 		move.l	(a1,d0.w*4),a1	; period table address
 		move.l	a1,d2
 		moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d7 ; number of periods
@@ -980,7 +980,7 @@ pt_ArpeggioFind
 	move.w	n_period(a2),d2
 	moveq	#0,d7
 	move.b	n_finetune(a2),d7
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d7.w*4),a1		; period table address
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d7 ; number of periods
 pt_ArpLoop
@@ -1108,7 +1108,7 @@ pt_TonePortaSetPer
 	and.b	n_glissinvert(a2),d0	; glissando state
 	beq.s	pt_GlissSkip
 	move.b	n_finetune(a2),d0
-	lea	pt_FtuPeriodTableStarts(pc),a1
+	lea	pt_FtuPeriodTablePointers(pc),a1
 	move.l	(a1,d0.w*4),a1		; period table address
 	moveq	#((pt_PeriodTableEnd-pt_PeriodTable)/WORD_SIZE)-1,d7 ; number of periods
 pt_GlissLoop
