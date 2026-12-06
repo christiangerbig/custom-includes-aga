@@ -45,7 +45,7 @@ RASTER_TIME			MACRO
 	move.w	VPOSR-DMACONR(a6),d0
 	swap	d0			; high word: VPOSR
 	move.w	VHPOSR-DMACONR(a6),d0	; low word: VHPOSR
-	and.l	#$3ff00,d0
+	and.l	#$3ff00,d0		; only V0..V9
 	lsr.l	#8,d0
 	cmp.l	rt_rasterlines_number(a3),d0
 	blt.s	raster_time_skip\@
@@ -623,7 +623,7 @@ MULUF				MACRO
 		lsl.\0	#6,\2
 		sub.\0	\3,\2
 	ENDC
-	IFEQ (\1)-64			; )<<6
+	IFEQ (\1)-64			; *64
 		lsl.\0	#6,\2
 	ENDC
 	IFEQ (\1)-65			; *65
@@ -1262,21 +1262,22 @@ CMPF				MACRO
 
 CPU_LOAD_COLORMAP_HIGH		MACRO
 ; Input
-; \1 WORD:		First color register offset
-; \2 BYTE_SIGNED:	Number of colors
+; \1 WORD:		1st colour register offset
+; \2 BYTE_SIGNED:	Number of colours
 ; \3 POINTER:		Color table (optional)
 ; Global reference
 ; cpu_init_high_colors
 ; Result
 	IFC "","\1"
-		FAIL Macro CPU_LOAD_COLORMAP_HIGH: First color register offset missing
+		FAIL Macro CPU_LOAD_COLORMAP_HIGH: 1st colour register offset missing
 	ENDC
 	IFC "","\2"
-		FAIL Macro CPU_LOAD_COLORMAP_HIGH: Number of colors missing
+		FAIL Macro CPU_LOAD_COLORMAP_HIGH: Number of colours missing
 	ENDC
-	lea		(\1)-DMACONR(a6),a0 ; 1st color register
+
+	lea		(\1)-DMACONR(a6),a0 ; 1st colour register
 	IFNC "","\3"
-		lea	\3(pc),a1	; color table
+		lea	\3(pc),a1	; colour table
 	ENDC
 	moveq	#\2-1,d7		; number of colours
 	bsr	cpu_init_high_colors
@@ -1285,21 +1286,22 @@ CPU_LOAD_COLORMAP_HIGH		MACRO
 
 CPU_LOAD_COLORMAP_LOW		MACRO
 ; Input
-; \1 WORD:		First color register offset
-; \2 BYTE_SIGNED:	Number of colors
-; \3 POINTER:		Color table (optional)
+; \1 WORD:		1st colour register offset
+; \2 BYTE_SIGNED:	Number of colours
+; \3 POINTER:		Colour table (optional)
 ; Global reference
 ; cpu_init_high_colors
 ; Result
 	IFC "","\1"
-		FAIL Macro CPU_LOAD_COLORMAP_LOW: First color register offset missing
+		FAIL Macro CPU_LOAD_COLORMAP_LOW: 1st colour register offset missing
 	ENDC
 	IFC "","\2"
-		FAIL Macro CPU_LOAD_COLORMAP_LOW: Number of colors missing
+		FAIL Macro CPU_LOAD_COLORMAP_LOW: Number of colours missing
 	ENDC
-	lea		(\1)-DMACONR(a6),a0 ; first color register
+
+	lea		(\1)-DMACONR(a6),a0 ; 1st colour register
 	IFNC "","\3"
-		lea	\3(pc),a1	; color table
+		lea	\3(pc),a1	; colour table
 	ENDC
 	moveq	#\2-1,d7		; number of colours
 	bsr	cpu_init_low_colors
@@ -1322,6 +1324,7 @@ RGB8_TO_RGB4_HIGH		MACRO
 	IFC "","\3"
 		FAIL Macro RGB8_TO_RGB4_HIGH: Color high mask missing
 	ENDC
+
 	lsr.l	#4,\1			; RrGgB
 	and.w	\3,\1			; RrG0B
 	move.l	\1,\2			; RrG0B
@@ -1348,6 +1351,7 @@ RGB8_TO_RGB4_LOW		MACRO
 	IFC "","\3"
 		FAIL Macro RGB8_TO_RGB4_LOW: Color low mask missing
 	ENDC
+
 	and.w	\3,\1			; g0b
 	move.b	\1,\2			; 0b
 	lsr.l	#4,\1			; Rr0g0
@@ -1368,6 +1372,7 @@ RGB8_TO_RGB8_HIGH_LOW		MACRO
 	IFC "","\2"
 		FAIL Macro RGB8_TO_RGB8_HIGH_LOW: Number of entries missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_color_table
 	move.w	#RB_NIBBLES_MASK,d3
@@ -1407,6 +1412,7 @@ INIT_CHARS_OFFSETS MACRO
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_OFFSETS: Labels prefix missing
 	ENDC
+
 	IFC "W","\0"
 		moveq	#0,d0		; 1st character image x offset
 		moveq	#\1_image_plane_width,d1 ; last character image x offset
@@ -1439,7 +1445,7 @@ INIT_CHARS_OFFSETS MACRO
 		cmp.l	d1,d0		; last character image in line ?
 		bne.s	\1_init_chars_offsets_skip
 		sub.l	d2,d0		; reset x offset
-		add.l	d3,d1		; + y offset
+		add.l	d3,d1		; add y offset
 		add.l	d3,d0		; next character images line
 \1_init_chars_offsets_skip
 		dbf	d7,\1_init_chars_offsets_loop
@@ -1468,6 +1474,7 @@ INIT_CHARS_X_POSITIONS	MACRO
 	IFC "","\2"
 		FAIL Macro INIT_CHARS_X_POSITIONS: Pixel resolution missing
 	ENDC
+
 	moveq	#0,d0			; 1st x
 	IFC "LORES","\2"
 		moveq	#\1_text_char_x_size,d1 ; next character image
@@ -1494,9 +1501,9 @@ INIT_CHARS_X_POSITIONS	MACRO
 	ENDC
 \1_init_chars_x_positions_loop
 	IFNC "BACKWARDS","\3"
-		move.w	d0,(a0)+	; x position
+		move.w	d0,(a0)+	; store x
 	ELSE
-		move.w	d0,-(a0)	; x position
+		move.w	d0,-(a0)	; store x
 	ENDC
 	add.w	d1,d0			; next x position
 	dbf	d7,\1_init_chars_x_positions_loop
@@ -1519,6 +1526,7 @@ INIT_CHARS_Y_POSITIONS		MACRO
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_Y_POSITIONS: Labels prefix missing
 	ENDC
+
 	moveq	#0,d0			; 1st y
 	moveq	#\1_text_char_y_size,d1 ; next chracter image
 	lea	\1_chars_y_positions(pc),a0
@@ -1528,7 +1536,7 @@ INIT_CHARS_Y_POSITIONS		MACRO
 		moveq	#(\1_\2)-1,d7	; number of characters
 	ENDC
 \1_init_chars_y_positions_loop
-	move.w	d0,(a0)+		; y position
+	move.w	d0,(a0)+		; store y
 	add.w	d1,d0			; next character image
 	dbf	d7,\1_init_chars_y_positions_loop
 	rts
@@ -1549,6 +1557,7 @@ INIT_CHARS_IMAGES		MACRO
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_IMAGES: Labels prefix missing
 	ENDC
+
 	lea	\1_chars_image_pointers(pc),a2
 	MOVEF.W	(\1_text_chars_number)-1,d7
 \1_init_chars_images_loop
@@ -1580,13 +1589,14 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; _char_toggle_image
 ; _char_words_counter
 ; Result
-; d0.l		 character image
+; d0.l		 Character image
 	IFC "","\0"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Size missing
 	ENDC
 	IFC "","\1"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Labels prefix missing
 	ENDC
+
 	CNOP 0,4
 \1_get_new_char_image
 	move.w	\1_text_table_start(a3),d1
@@ -1730,14 +1740,16 @@ GET_NEW_CHAR_IMAGE		MACRO
 
 CPU_SELECT_COLOR_HIGH_BANK	MACRO
 ; Input
-; \1 NUMBER:	[0..7] color bank
+; \1 NUMBER:	[0..7] colour bank
 ; \2 WORD:	Additional BPLCON3 bits (optional)
 ; global reference
 ; bplcon3_bits1
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CPU_SELECT_COLOR_HIGH_BANK: Color bank missing
 	ENDC
+
 	IFC "","\2"
 		IFNE \1
 			move.w	#bplcon3_bits1|(BPLCON3F_BANK0*\1),BPLCON3-DMACONR(a6)
@@ -1755,14 +1767,16 @@ CPU_SELECT_COLOR_HIGH_BANK	MACRO
 
 CPU_SELECT_COLOR_LOW_BANK	MACRO
 ; Input
-; \1 NUMBER:	[0..7] color bank
+; \1 NUMBER:	[0..7] colour bank
 ; \2 WORD:	Additional BPCON3 bits (optional)
 ; Global reference
 ; bplcon3_bits2
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CPU_SELECT_COLOR_LOW_BANK: Color bank missing
 	ENDC
+
 	IFC "","\2"
 		move.w	#bplcon3_bits2|(BPLCON3F_BANK0*\1),BPLCON3-DMACONR(a6)
 	ELSE
@@ -1775,10 +1789,10 @@ CPU_SELECT_COLOR_LOW_BANK	MACRO
 
 DISABLE_060_STORE_BUFFER	MACRO
 ; Input
-; Result
-; d0.l		CACR old content
 ; Global reference
 ; os_cacr
+; Result
+; d0.l		CACR old content
 	move.l	_SysBase(pc),a6
 	tst.b	AttnFlags+BYTESZE(a6)	; MC68060 ?
 	bpl.s	disable_060_store_buffer_skip
@@ -1810,6 +1824,7 @@ ENABLE_060_STORE_BUFFER		MACRO
 ; Global reference
 ; os_cacr
 ; Result
+; no retrn value
 	move.l	_SysBase(pc),a6
 	tst.b	AttnFlags+BYTE_SIZE(a6)	; MC68060 ?
 	bpl.s	enable_060_store_buffer_skip
@@ -1838,8 +1853,8 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 ; \1 STRING:		Labels prefix
 ; \2 NUMBER:		First BPLAM value (optional)
 ; \3 NUMBER:		Next switch value (optional)
-; \4 BYTE SIGNED:	Number of color gradients
-; \5 BYTE SINGED:	Number of sections per color gradient
+; \4 BYTE SIGNED:	Number of colour gradients
+; \5 BYTE SINGED:	Number of sections per colour gradient
 ; \6 POINTER:		BPLAM table
 ; \7 STRING:		["pc", "a3"] pointer base
 ; \8 WORD:		Offset table start (optional)
@@ -1857,17 +1872,18 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 		FAIL Macro MIRROR_bplam_table: Labels prefix missing
 	ENDC
 	IFC "","\4"
-		FAIL Macro INIT_MIRROR_bplam_table: Number of color gradients missing
+		FAIL Macro INIT_MIRROR_bplam_table: Number of colour gradients missing
 	ENDC
 	IFC "","\5"
-		FAIL Macro INIT_MIRROR_bplam_table: Number of sections per color gradient missing
+		FAIL Macro INIT_MIRROR_bplam_table: Number of sections per colour gradient missing
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_MIRROR_bplam_table: BPLAM table missing
 	ENDC
 	IFC "","\7"
-		FAIL Macro INIT_MIRROR_bplam_table:  base missing
+		FAIL Macro INIT_MIRROR_bplam_table: Pointer base missing
 	ENDC
+
 	IFC "pc","\7"
 		lea	\1_\6(\7),a0	; BPLAM table
 	ENDC
@@ -1884,9 +1900,9 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 		IFNC "","\3"
 			moveq	#\3,d2	; next BPLAM
 		ENDC
-		moveq	#\4-1,d7	; number of color gradients
+		moveq	#\4-1,d7	; number of colour gradients
 \1_init_mirror_bplam_table_loop1
-		MOVEF.W \5-1,d6		; number of sections per color gradient
+		MOVEF.W \5-1,d6		; number of sections per colour gradient
 \1_init_mirror_bplam_table_loop2_1
 		move.b	d0,(a0)+
 		add.w	d2,d0		; next BPLAM
@@ -1896,7 +1912,7 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 		ELSE
 			move.w	#\9,d1
 		ENDC
-		MOVEF.W	\5-1,d6		; number of sections per color gradient
+		MOVEF.W	\5-1,d6		; number of sections per colour gradient
 \1_init_mirror_bplam_table_loop2_2
 		sub.w	d2,d1		; previous BPLAM
 		move.b	d1,(a0)+
@@ -1913,9 +1929,9 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 		IFNC "","\3"
 			move.l	#\3<<8,d2 ; next BPLAM
 		ENDC
-		moveq	#\4-1,d7	; number of color gradients
+		moveq	#\4-1,d7	; number of colour gradients
 \1_init_mirror_bplam_table_loop1
-		MOVEF.W	\5-1,d6		; number of sections per color gradient
+		MOVEF.W	\5-1,d6		; number of sections per colour gradient
 \1_init_mirror_bplam_table_loop2_1
 		move.w	d0,(a0)+
 		add.l	d2,d0		; next BPLAM
@@ -1925,7 +1941,7 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 		ELSE
 			move.l	#\9,d1
 		ENDC
-		moveq	#\5-1,d6	; number of sections per color gradient
+		moveq	#\5-1,d6	; number of sections per colour gradient
 \1_init_mirror_bplam_table_loop2_2
 		sub.l	d2,d1		; previous BPLAM
 		move.w	d1,(a0)+
@@ -1940,14 +1956,14 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 ; Input
 ; \0 STRING:		["B", "W"] size
 ; \1 STRING:		Labels prefix
-; \2 NUMBER:		First BPLAM value
-; \3 NUMBER:		next BPLAM value
-; \4 BYTE SIGNED:	Number of color gradients
-; \5 BYTE SINGED:	Number of sections per color gradient
+; \2 NUMBER:		1st BPLAM value
+; \3 NUMBER:		Next BPLAM value
+; \4 BYTE SIGNED:	Number of colour gradients
+; \5 BYTE SINGED:	Number of sections per colour gradient
 ; \6 POINTER:		BPLAM table
 ; \7 STRING:		["pc", "a3"] pointer base
 ; \8 WORD:		Offset table start (optional)
-; \9 NUMBER:		First BPLAM value for mirroring (optional)
+; \9 NUMBER:		1st BPLAM value for mirroring (optional)
 ; Global reference
 ; bplcon4_bits
 ; Result
@@ -1967,17 +1983,18 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Next BPLAM value missing
 	ENDC
 	IFC "","\4"
-		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of color gradients missing
+		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of colour gradients missing
 	ENDC
 	IFC "","\5"
-		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of sections per color gradient missing
+		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of sections per colour gradient missing
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: BPLAM table missing
 	ENDC
 	IFC "","\7"
-		FAIL Macro INIT_NESTED_MIRROR_bplam_table:  base missing
+		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Pointer base missing
 	ENDC
+
 	IFC "pc","\7"
 		lea	\1_\6(\7),a1	; BPLAM table
 	ENDC
@@ -1990,10 +2007,10 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 	IFC "B","\0"
 		moveq	#\2,d0		; 1st BPLAM
 		moveq	#\3,d2		; next BPLAM
-		moveq	#\4-1,d7	; number of color gradients
+		moveq	#\4-1,d7	; number of colour gradients
 \1_init_nested_mirror_bplam_table_loop1
 		move.l	a1,a0		; BPLAM table
-		moveq	#\5-1,d6	; number of sections per color gradient
+		moveq	#\5-1,d6	; number of sections per colour gradient
 \1_init_nested_mirror_bplam_table_loop2_1
 		move.b	d0,(a0)
 		add.w	d2,d0		; next BPLAM
@@ -2004,7 +2021,7 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 		ELSE
 			move.w	#\9,d1
 		ENDC
-		MOVEF.W	\5-1,d6		; number of sections per color gradient
+		MOVEF.W	\5-1,d6		; number of sections per colour gradient
 \1_init_nested_mirror_bplam_table_loop2_2
 		sub.w	d2,d1		; previous BPLAM
 		move.b	d1,(a0)
@@ -2016,10 +2033,10 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 	IFC "W","\0"
 		move.l	#(\2<<8)|bplcon4_bits,d0 ; 1st BPLAM
 		move.l	#\3<<8,d2	; next BPLAM
-		moveq	#\4-1,d7	; number of color gradients
+		moveq	#\4-1,d7	; number of colour gradients
 \1_init_nested_mirror_bplam_table_loop1
 		move.l	a1,a0		; BPLAM table
-		moveq	#\5-1,d6	; number of sections per color gradient
+		moveq	#\5-1,d6	; number of sections per colour gradient
 \1_init_nested_mirror_bplam_table_loop2_1
 		move.w	d0,(a0)
 		add.l	d2,d0		; next BPLAM
@@ -2030,7 +2047,7 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 		ELSE
 			move.l	#\9,d1
 		ENDC
-		moveq	#\5-1,d6	; number of sections per color gradient
+		moveq	#\5-1,d6	; number of sections per colour gradient
 \1_init_nested_mirror_bplam_table_loop2_2
 		sub.l	d2,d1		; previous BPLAM
 		move.w	d1,(a0)
@@ -2049,7 +2066,7 @@ INIT_BPLAM_TABLE		MACRO
 ; \1 STRING:		Labels prefix
 ; \2 NUMBER:		First BPLAM value
 ; \3 NUMBER:		Next BPLAM value
-; \4 BYTE SIGNED:	Number of sections per color gradient
+; \4 BYTE SIGNED:	Number of sections per coloir gradient
 ; \5 POINTER:		BPLAM table (optional)
 ; \6 STRING:		["pc", "a3"] pointer base (optional)
 ; \7 WORD:		Offset table start (optional)
@@ -2071,8 +2088,9 @@ INIT_BPLAM_TABLE		MACRO
 		FAIL Macro INIT_bplam_table: Next BPLAM value missing
 	ENDC
 	IFC "","\4"
-		FAIL Macro INIT_bplam_table: Number of sections per color gradient missing
+		FAIL Macro INIT_bplam_table: Number of sections per colour gradient missing
 	ENDC
+
 	IFC "B","\0"
 		IFC "pc","\6"
 			lea	\1_\5(\6),a0 ; BPLAM table
@@ -2092,7 +2110,7 @@ INIT_BPLAM_TABLE		MACRO
 		IFNC "","\3"
 			moveq	#\3,d2		; next BPLAM
 		ENDC
-		MOVEF.W	\4-1,d7			; number of sections per color gradient
+		MOVEF.W	\4-1,d7			; number of sections per colour gradient
 \1_init_bplam_table_loop
 		IFC "","\8"
 			move.b	d0,(a0)+
@@ -2122,7 +2140,7 @@ INIT_BPLAM_TABLE		MACRO
 		IFNC "","\3"
 			move.l	#\3<<8,d2	; next BPLAM
 		ENDC
-		MOVEF.W	\4-1,d7			; number of sections per color gradient missing
+		MOVEF.W	\4-1,d7			; number of sections per colour gradient missing
 \1_init_bplam_table_loop
 		IFC "","\8"
 			move.w	d0,(a0)+
@@ -2141,13 +2159,14 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 ; Input
 ; \1 LONGWORD:		RGB8 start
 ; \2 LONGWORD:		RGB8 end
-; \3 BYTE SIGNED:	Number of color values
+; \3 BYTE SIGNED:	Number of colour values
 ; \4 NUMBER:		Color step RGB8 (optional)
 ; \5 POINTER:		Color table (optional)
 ; \6 STRING:		["pc", "a3"] pointer base (optional)
 ; \7 LONGWORD:		Offset table start (optional)
-; \8 LONGWORD:		Offset next color value (optional)
+; \8 LONGWORD:		Offset next colour value (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_COLOR_GRADIENT_RGB8: RGB8 start missing
 	ENDC
@@ -2155,16 +2174,17 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 		FAIL Macro INIT_COLOR_GRADIENT_RGB8: RGB8 end missing
 	ENDC					
 	IFC "","\3"
-		FAIL Macro INIT_COLOR_GRADIENT_RGB8: Number of color values missing
+		FAIL Macro INIT_COLOR_GRADIENT_RGB8: Number of colour values missing
 	ENDC
+
 	move.l	#\1,d0			; RGB8 start
 	move.l	#\2,d6			; RGB8 end
 	IFNC "","\5"
 		IFC "pc","\6"
-			lea	\5(\6),a0 ; color table
+			lea	\5(\6),a0 ; colour table
 		ENDC
 		IFC "a3","\6"
-			move.l	\5(\6),a0 ; color table
+			move.l	\5(\6),a0 ; colour table
 		ENDC
 	ENDC
 	IFNC "","\7"
@@ -2176,7 +2196,7 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 		move.w	#\4,a4		; increase/decrease blue
 	ENDC
 	IFNC "","\8"
-		move.w	#(\8)*LONGWORD_SIZE,a5 ; offset next color
+		move.w	#(\8)*LONGWORD_SIZE,a5 ; offset next colour
 	ENDC
 	MOVEF.W	\3-1,d7			; number of colours
 	bsr	init_color_gradient_RGB8_loop
@@ -2185,17 +2205,18 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 
 INIT_COLOR_GRADIENTS_RGB8	MACRO
 ; Input
-; \1 WORD:		Number of colors
+; \1 WORD:		Number of colours
 ; \2 BYTE SIGNED:	Number of lines
 ; \3 BYTE SIGNED:	Number of sections
 ; \4 NUMBER:		RGB8 step (optional)
-; \5 POINTER:		Color table (optional)
+; \5 POINTER:		Colour table (optional)
 ; \6 STRING:		[pc, a3] pointer base (optional)
 ; \7 LONGWORD:		Offset table start (optional)
-; \8 LONGWORD:		Offset next color value (optional)
+; \8 LONGWORD:		Offset next colour value (optional)
 ; Result
+; no return value
 	IFC "","\1"
-		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of colors missing
+		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of colours missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of lines missing
@@ -2203,12 +2224,13 @@ INIT_COLOR_GRADIENTS_RGB8	MACRO
 	IFC "","\3"
 		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of sections missing
 	ENDC
+
 	IFNC "","\5"
 		IFC "pc","\6"
-			lea	\5(\6),a0 ; color table
+			lea	\5(\6),a0 ; colour table
 		ENDC
 		IFC "a3","\6"
-			move.l	\5(\6),a0 ; color table
+			move.l	\5(\6),a0 ; colour table
 		ENDC
 		IFNC "","\7"
 			add.l	#(\7)*LONGWORD_SIZE,a0 ; add offset
@@ -2254,9 +2276,11 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 ; _image_x_size
 ; _image_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COPY_IMAGE_TO_BITPLANE: Labels prefix missing
 	ENDC
+
 	CNOP 0,4
 \1_copy_image_to_bitplane
 	movem.l a4-a6,-(a7)
@@ -2325,11 +2349,12 @@ INIT_DISPLAY_PATTERN		MACRO
 	IFC "","\2"
 		FAIL Macro INIT_DISPLAY_PATTERN: Column width missing
 	ENDC
+
 	CNOP 0,4
 \1_init_display_pattern
 	moveq	#0,d0			; columns counter
 	moveq	#0,d1
-	moveq	#1,d3			; 1st color number
+	moveq	#1,d3			; 1st colour number
 	move.l	pf1_display(a3),a0
 	move.l	(a0),a0
 	moveq	#(cl2_display_width)-1,d7 ; number of columns
@@ -2370,7 +2395,7 @@ INIT_DISPLAY_PATTERN		MACRO
 \1_init_display_pattern_skip7
 	addq.w	#1,d0			; next column
 	dbf	d6,\1_init_display_pattern_loop2
-	addq.w	#1,d3			; next color number
+	addq.w	#1,d3			; next colour number
 	dbf	d7,\1_init_display_pattern_loop1
 	rts
 	ENDM
@@ -2412,6 +2437,7 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 	IFC "","\3"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
 	ENDC
+
 	IFEQ \2-256
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
@@ -2538,6 +2564,7 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 	IFC "","\3"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
 	ENDC
+
 	CNOP 0,4
 \1_get_yz_coordinates
 	IFEQ \2-256
@@ -2746,8 +2773,8 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 ; \1 STRING:	Labels prefix
 ; \2 STRING:	Color table prefix
 ; \3 STRUNG:	Copperlist prefix
-; \4 STRING:	Offset in copperlist color high
-; \5 STRING:	Offset in copperlist color low
+; \4 STRING:	Offset in copperlist colour high
+; \5 STRING:	Offset in copperlist colour low
 ; \6 LONGWORD:	Offset base (optional)
 ; Global reference
 ; _rgb8_copy_colors_active
@@ -2766,11 +2793,12 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Copperlist prefix missing
 	ENDC
 	IFC "","\4"
-		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist color high missing
+		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist colour high missing
 	ENDC
 	IFC "","\5"
-		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist color low missing
+		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist colour low missing
 	ENDC
+
 	CNOP 0,4
 \1_rgb8_copy_color_table
 	IFNE \3_size2
@@ -2780,9 +2808,9 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 	bne.s	\1_rgb8_copy_color_table_skip2
 	move.w	#RB_NIBBLES_MASK,d3
 	IFGT \1_rgb8_colors_number-32
-		MOVEF.W \1_rgb8_start_color<<3,d4 ; counter color registers per color bank
+		MOVEF.W \1_rgb8_start_color<<3,d4 ; counter colour registers per colour bank
 	ENDC
-	lea	\2_rgb8_color_table+(\1_rgb8_color_table_offset*LONGWORD_SIZE)(pc),a0 ; colors buffer
+	lea	\2_rgb8_color_table+(\1_rgb8_color_table_offset*LONGWORD_SIZE)(pc),a0 ; colours buffer
 	move.l	\3_display(a3),a1
 	IFC "","\6"
 		ADDF.W	\4+(\1_rgb8_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
@@ -2810,26 +2838,26 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 	move.l	(a0)+,d0		; RGB8
 	move.l	d0,d2					
 	RGB8_TO_RGB4_HIGH d0,d1,d3
-	move.w	d0,(a1)			; color high
+	move.w	d0,(a1)			; colour high
 	IFNE \3_size1
-		move.w	d0,(a2)		; color high
+		move.w	d0,(a2)		; colour high
 	ENDC
 	IFNE \3_size2
-		move.w	d0,(a4)		; color high
+		move.w	d0,(a4)		; colour high
 	ENDC
 	RGB8_TO_RGB4_LOW d2,d1,d3
-	move.w	d2,\5-\4(a1)		; color low
-	addq.w	#LONGWORD_SIZE,a1	; next color register
+	move.w	d2,\5-\4(a1)		; colour low
+	addq.w	#LONGWORD_SIZE,a1	; next colour register
 	IFNE \3_size1
-		move.w	d2,\5-\4(a2)	; color low
-		addq.w	#LONGWORD_SIZE,a2 ; next color register
+		move.w	d2,\5-\4(a2)	; colour low
+		addq.w	#LONGWORD_SIZE,a2 ; next colour register
 	ENDC
 	IFNE \3_size2
-		move.w	d2,\5-\4(a4)	; color low
-		addq.w	#LONGWORD_SIZE,a4 ; next color register
+		move.w	d2,\5-\4(a4)	; colour low
+		addq.w	#LONGWORD_SIZE,a4 ; next colour register
 	ENDC
 	IFGT \1_rgb8_colors_number-32
-		addq.b	#1<<3,d4	; increase color registers counter
+		addq.b	#1<<3,d4	; increase colour registers counter
 		bne.s	\1_rgb8_copy_color_table_skip1
 		addq.w	#LONGWORD_SIZE,a1 ; skip CMOVE
 		IFNE \3_size1
@@ -2945,6 +2973,7 @@ INIT_CUSTOM_ERROR_ENTRY		MACRO
 	IFC "","\3"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error text length missing
 	ENDC
+
 	moveq	#\1-1,d0
 	MULUF.W	8,d0			; offset in error texts
 	lea	\2(pc),a1		; error text
@@ -2957,10 +2986,10 @@ INIT_CUSTOM_ERROR_ENTRY		MACRO
 INIT_MIRROR_COLOR_TABLE		MACRO
 ; Input
 ; \1 STRING:		Labels prefix
-; \2 BYTE SIGNED:	Number of color gradients
+; \2 BYTE SIGNED:	Number of colour gradients
 ; \3 BYTE SIGNED:	Number of segments
-; \4 POINTER:		Source: color table
-; \5 POINTER:		Destination: color table
+; \4 POINTER:		Source: colour table
+; \5 POINTER:		Destination: colour table
 ; \6 STRING:		["pc", "a3"] pointer base for destination
 ; Result
 ; no return value
@@ -2970,31 +2999,32 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 		FAIL Macro MIRROR_COLOR_TABLE: Labels prefix missing
 	ENDC
 	IFC "","\2"
-		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of color gradients missing
+		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour gradients missing
 	ENDC
 	IFC "","\3"
-		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of color segments missing
+		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour segments missing
 	ENDC
 	IFC "","\4"
-		FAIL Macro INIT_MIRROR_COLOR_TABLE: Source color table missing
+		FAIL Macro INIT_MIRROR_COLOR_TABLE: Source colour table missing
 	ENDC
 	IFC "","\5"
-		FAIL Macro INIT_MIRROR_COLOR_TABLE: Destination color table missing
+		FAIL Macro INIT_MIRROR_COLOR_TABLE: Destination colour table missing
 	ENDC
 	IFC "","\6"
-		FAIL Macro INIT_MIRROR_COLOR_TABLE:  base for destination missing
+		FAIL Macro INIT_MIRROR_COLOR_TABLE: Pointer base for destination missing
 	ENDC
-	lea	\4(pc),a0		; source: color table
+
+	lea	\4(pc),a0		; source: colour table
 	IFC "pc","\6"
-		lea	\1_\5(\6),a1	; destination: color table
+		lea	\1_\5(\6),a1	; destination: colour table
 	ENDC
 	IFC "a3","\6"
-		move.l	\5(\6),a1	; destination: color table
+		move.l	\5(\6),a1	; destination: colour table
 	ENDC
 	moveq	#\3-1,d7		; number of segments
 \1_init_mirror_color_table_loop1
 	lea	(\2-1)*2*LONGWORD_SIZE(a1),a2 ; end of destination segment
-	moveq	#\2-1,d6		; number of color gradients
+	moveq	#\2-1,d6		; number of colour gradients
 \1_init_mirror_color_table_loop2
 	move.l	(a0),(a1)+		; copy RGB8 value
 	move.l	(a0)+,-(a2)
