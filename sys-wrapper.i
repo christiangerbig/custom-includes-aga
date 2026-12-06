@@ -885,7 +885,7 @@ init_pal_screen_rgb32_colors
 			swap	d2	; G8G80000
 			move.b	WORD_SIZE(a1),d2 ; G8G800G8
 			lsl.w	#8,d2	; G8G8G800
-			move.b	WORD_SZE(a1),d2 ; G8G8G8G8
+			move.b	WORD_SIZE(a1),d2 ; G8G8G8G8
 			moveq	#0,d3
 			move.b	WORD_SIZE+BYTE_SIZE(a1),d3 ; 00B8
 			lsl.w	#8,d3	; B800
