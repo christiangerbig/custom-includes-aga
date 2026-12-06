@@ -373,8 +373,8 @@ pt_CheckMetronome
 		move.w	pt_PatternPosition(a3),d0
 		lsr.w	#2,d0
 		divu.w	d2,d0
-		swap	d0		; remainder
-		tst.w	d0		; remainder = 0 ?
+		swap	d0		; division remainder
+		tst.w	d0		; no remainder ?
 		bne.s	pt_ChkMetroEnd
 		move.l	(a2),d0		; note data from pattern
 		and.l	d6,d0		; clear note period and sample number of note data

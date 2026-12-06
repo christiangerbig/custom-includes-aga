@@ -868,37 +868,37 @@ init_pal_screen_rgb32_colors
 			lea	pal_screen_rgb32_colors(pc),a0
 			move.w	#pal_screen_colors_number,(a0)+
 			moveq	#0,d0
-			move.w	d0,(a0)+	; start with COLOR00
+			move.w	d0,(a0)+ ; start with COLOR00
 			lea	pf1_rgb8_color_table(pc),a1
 			moveq	#0,d1
-			move.b	1(a1),d1	; R8
-			lsl.w	#8,d1
-			move.b	BYTE_SIZE(a1),d1 ; R8
-			swap	d1
-			move.b	1(a1),d1	; R8
-			lsl.w	#8,d1
-			move.b	BYTE_SIZE(a1),d1 ; R8
+			move.b	BYTE_SIZE(a1),d1 ; 00R8
+			lsl.w	#8,d1	; R800
+			move.b	BYTE_SIZE(a1),d1 ; R8R8
+			swap	d1	; R8R80000
+			move.b	BYTE_SIZE(a1),d1 ; R8R800R8
+			lsl.w	#8,d1	; R8R8R800
+			move.b	BYTE_SIZE(a1),d1 ; R8R8R8R8
 			moveq	#0,d2
-			move.b	2(a1),d2	; G8
-			lsl.w	#8,d2
-			move.b	WORD_SIZE(a1),d2 ; G8
-			swap	d2
-			move.b	WORD_SIZE(a1),d2 ; G8
-			lsl.w	#8,d2
-			move.b	2(a1),d2	; G8
+			move.b	WORD_SIZE(a1),d2 ; 00G8
+			lsl.w	#8,d2	; G800
+			move.b	WORD_SIZE(a1),d2 ; G8G8
+			swap	d2	; G8G80000
+			move.b	WORD_SIZE(a1),d2 ; G8G800G8
+			lsl.w	#8,d2	; G8G8G800
+			move.b	WORD_SZE(a1),d2 ; G8G8G8G8
 			moveq	#0,d3
-			move.b	3(a1),d3	; B8
-			lsl.w	#8,d3
-			move.b	3(a1),d3	; B8
-			swap	d3
-			move.b	3(a1),d3	; B8
-			lsl.w	#8,d3
-			move.b	3(a1),d3	; B8
+			move.b	WORD_SIZE+BYTE_SIZE(a1),d3 ; 00B8
+			lsl.w	#8,d3	; B800
+			move.b	WORD_SIZE+BYTE_SIZE(a1),d3 ; B8B8
+			swap	d3	; B8B80000
+			move.b	WORD_SIZE+BYTE_SIZE(a1),d3 ; B8B800B8
+			lsl.w	#8,d3	; B8B8B800
+			move.b	WORD_SIZE+BYTE_SIZE(a1),d3 ; B8B8B8B8
 			MOVEF.W	pal_screen_colors_number-1,d7
 init_pal_screen_rgb32_colors_loop
-			move.l	d1,(a0)+	; R32
-			move.l	d2,(a0)+	; G32
-			move.l	d3,(a0)+	; B32
+			move.l	d1,(a0)+ ; R32
+			move.l	d2,(a0)+ ; G32
+			move.l	d3,(a0)+ ; B32
 			dbf	d7,init_pal_screen_rgb32_colors_loop
 			move.l	d0,(a0)		; end of list
 			rts
