@@ -2536,7 +2536,7 @@ sfo_set_rgb32
 			move.b	d2,(a0)+ ; B8
 			move.b	d2,(a0)+ ; B8
 			dbf	d7,rgb32_screen_fader_out_loop
-			tst.w   d6	; fading finished ?
+			tst.w   d6	; fader finished ?
 			bne.s   sfo_rgb32_quit
 			move.w  #FALSE,sfo_rgb32_active(a3)
 sfo_rgb32_quit

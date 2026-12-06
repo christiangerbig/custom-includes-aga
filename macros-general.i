@@ -2637,11 +2637,25 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 RGB8_COLOR_FADER		MACRO
 ; Input
 ; \1 STRING:	Labels prefix
+; d0.w	Fading speed
+; d6.w	RGB counter
+; d7.w	Number of colours
+; a0.l	Colours buffer
+; a1.l	Destination colour table
 ; Result
+; d0.w	Colours counter
 	IFC "","\1"
 		FAIL Macro RGB8_COLOR_FADER: Labels prefix missing
 	ENDC
+
 	CNOP 0,4
+\1_rgb8_fader
+	move.w	d0,a5			; increase/decrease blue
+	swap	d0			
+	clr.w	d0			; R80000
+	move.l	d0,a2			; increase/decrease red
+	lsr.l	#8,d0			; 00G800
+	move.l	d0,a4			; increase/decrease green
 \1_rgb8_fader_loop
 	move.l	(a0),d0			; RGB8 source
 	moveq	#0,d1
@@ -2661,7 +2675,7 @@ RGB8_COLOR_FADER		MACRO
 	bgt.s	\1_rgb8_decrease_red
 	blt.s	\1_rgb8_increase_red
 \1_rgb8_matched_red
-	subq.w	#1,d6			; destination red reched
+	subq.w	#1,d6			; destination red reached
 \1_rgb8_check_green
 	cmp.l	d4,d1
 	bgt.s	\1_rgb8_decrease_green
@@ -2680,6 +2694,7 @@ RGB8_COLOR_FADER		MACRO
 	move.b	d2,d3			; updated blue
 	move.l	d3,(a0)+		; store RGB8
 	dbf	d7,\1_rgb8_fader_loop
+	move.w	d6,d0			; RGB counter
 	rts
 	CNOP 0,4
 \1_rgb8_decrease_red
