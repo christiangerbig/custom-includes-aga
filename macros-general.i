@@ -10,6 +10,7 @@ RS_ALIGN_LONGWORD		MACRO
 WAIT_LEFT_MOUSE_BUTTON		MACRO
 ; Input
 ; Result
+; no return value
 wait_left_button_loop\@
 	btst	#CIAB_GAMEPORT0,CIAPRA(a4)
 	bne.s	wait_left_button_loop\@
@@ -19,6 +20,7 @@ wait_left_button_loop\@
 WAIT_RIGHT_MOUSE_BUTTON		MACRO
 ; Input
 ; Result
+; no return value
 wait_right_button_loop\@
 	btst	#POTINPB_DATLY-8,POTINP-DMACONR(a6)
 	bne.s	wait_right_button_loop\@
@@ -28,6 +30,7 @@ wait_right_button_loop\@
 WAIT_MOUSE			MACRO	; !ONLY for testing purposes!
 ; Input
 ; Result
+; no return value
 wm_loop\@
 	move.w	_CUSTOM+VHPOSR,_CUSTOM+COLOR00
 	btst	#POTINPB_DATLY-8,_CUSTOM+POTINP
@@ -41,6 +44,7 @@ RASTER_TIME			MACRO
 ; Global reference
 ; rt_rasterlines_number
 ; Result
+; no return value
 	move.l	d0,-(a7)
 	move.w	VPOSR-DMACONR(a6),d0
 	swap	d0			; high word: VPOSR
@@ -64,6 +68,7 @@ SHOW_BEAM_POSITION		MACRO
 ; Global refence
 ; bplcon3_bits1
 ; Result
+; no return value
 	MOVEF.W	bplcon3_bits1,d0
 	move.w	d0,BPLCON3-DMACONR(a6)
 	move.w	#\1,COLOR00-DMACONR(a6)
@@ -73,6 +78,7 @@ SHOW_BEAM_POSITION		MACRO
 AUDIO_TEST			MACRO
 ; Input
 ; Result
+; no return value
 	lea	$20000,a0		; dummy chip memory address
 	move.l	a0,AUD0LCH-DMACONR(a6)
 	move.l	a0,AUD1LCH-DMACONR(a6)
@@ -98,6 +104,7 @@ MOVEF				MACRO
 ; \1 NUMBER:	Source value
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro MOVEF: Size missing
 	ENDC
@@ -162,6 +169,7 @@ ADDF				MACRO
 ; \1 NUMBER:	8/16 bit source value
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro ADDF: Size missing
 	ENDC
@@ -234,6 +242,7 @@ SUBF				MACRO
 ; \1 NUMBER:	8/16 bit source value
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro SUBF: Size missing
 	ENDC
@@ -295,6 +304,7 @@ MULUF				MACRO
 ; \2 NUMBER:	Product
 ; \3 STRING:	Scratch register (optional)
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro MULUF: Size missing
 	ENDC
@@ -1218,6 +1228,7 @@ DIVUF				MACRO
 ; \2 NUMBER:	Divident
 ; \3 STRING:	Scratch register, result
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro DIVUF: Size missing
 	ENDC
@@ -1242,6 +1253,7 @@ CMPF				MACRO
 ; \1 NUMBER:	Source 8/16/32 bit
 ; \2 STRING:	Target
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro CMPF: Size missing
 	ENDC
@@ -1268,6 +1280,7 @@ CPU_LOAD_COLORMAP_HIGH		MACRO
 ; Global reference
 ; cpu_init_high_colors
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CPU_LOAD_COLORMAP_HIGH: 1st colour register offset missing
 	ENDC
@@ -1292,6 +1305,7 @@ CPU_LOAD_COLORMAP_LOW		MACRO
 ; Global reference
 ; cpu_init_high_colors
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CPU_LOAD_COLORMAP_LOW: 1st colour register offset missing
 	ENDC
@@ -1366,6 +1380,7 @@ RGB8_TO_RGB8_HIGH_LOW		MACRO
 ; \1 STRING:	Labels prefix
 ; \2 NUMBER:	Number of entries
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro RGB8_TO_RGB8_HIGH_LOW: Labels prefix missing
 	ENDC
@@ -1589,7 +1604,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; _char_toggle_image
 ; _char_words_counter
 ; Result
-; d0.l		 Character image
+; d0.l	Character image
 	IFC "","\0"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Size missing
 	ENDC
@@ -1792,7 +1807,7 @@ DISABLE_060_STORE_BUFFER	MACRO
 ; Global reference
 ; os_cacr
 ; Result
-; d0.l		CACR old content
+; d0.l	CACR old content
 	move.l	_SysBase(pc),a6
 	tst.b	AttnFlags+BYTESZE(a6)	; MC68060 ?
 	bpl.s	disable_060_store_buffer_skip
@@ -1801,7 +1816,6 @@ DISABLE_060_STORE_BUFFER	MACRO
 	move.l	d0,os_cacr(a3)
 disable_060_store_buffer_skip
 	rts
-
 	CNOP 0,4
 do_disable_060_store_buffer
 	or.w	#SRF_I0|SRF_I1|SRF_I2,SR ; highest interrupt level
@@ -2072,7 +2086,7 @@ INIT_BPLAM_TABLE		MACRO
 ; \7 WORD:		Offset table start (optional)
 ; \8 LONGWORD:		Offset next BPLAM value (optional)
 ; Result
-; d0.w			Last BPLAM value
+; d0.w	Last BPLAM value
 	CNOP 0,4
 \1_init_bplam_table
 	IFC "","\0"
@@ -2343,6 +2357,7 @@ INIT_DISPLAY_PATTERN		MACRO
 ; cl2_display_width
 ; pf1_plane_width
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_DISPLAY_PATTERN: Labels prefix missing
 	ENDC
@@ -2417,6 +2432,7 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 ; _y_radius
 ; _bars_number
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Labels prefix missing
 	ENDC
@@ -2426,18 +2442,9 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 	IFC "","\3"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
 	ENDC
+
 	CNOP 0,4
 \1_get_yz_coordinates
-	IFC "","\1"
-		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Labels prefix missing
-	ENDC
-	IFC "","\2"
-		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Sine table length missing
-	ENDC
-	IFC "","\3"
-		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
-	ENDC
-
 	IFEQ \2-256
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
@@ -2466,11 +2473,11 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 	IFEQ \2-360
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W sine_table_length,d3 ; overflow 360°
+		MOVEF.W sine_table_length,d3 ; overflow
 		addq.w	#\1_y_angle_speed,d0
-		cmp.w	d3,d0		; 360° ?
+		cmp.w	d3,d0		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip1
-		sub.w	d3,d0		; reset y angle
+		sub.w	d3,d0		; reset angle
 \1_get_yz_coordinates_skip1
 		move.w	d0,\1_y_angle(a3) 
 		MOVEF.W sine_table_length/2,d4 ; 180°
@@ -2481,7 +2488,7 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		moveq	#\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
 		moveq	#-(sine_table_length/4),d1 ; - cos angle
-		move.l	(a0,d2.w*4),d0 ; sin(w)
+		move.l	(a0,d2.w*4),d0	; sin(w)
 		add.w	d2,d1		; y angle - cos angle
 		bmi.s	\1_get_yz_coordinates_skip2
 		sub.w	d4,d1		; y angle - 180°
@@ -2496,7 +2503,7 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		add.w	d5,d2		; y distance next bar
 		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip3
-		sub.w	d3,d2		; reset y angle
+		sub.w	d3,d2		; reset angle
 \1_get_yz_coordinates_skip3
 		dbf	d7,\1_get_yz_coordinates_loop
 		rts
@@ -2504,7 +2511,7 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 	IFEQ \2-512
 		move.w	\1_y_angle(a3),d2
 		move.w	d2,d0				
-		MOVEF.W sine_table_length-1,d5 ; overflow 360°
+		MOVEF.W sine_table_length-1,d5 ; overflow
 		addq.w	#\1_y_angle_speed,d0 ; next y angle
 		and.w	d5,d0		; remove overflow
 		move.w	d0,\1_y_angle(a3) 
@@ -2515,9 +2522,9 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 		move.w	#\1_y_center,a2
 		moveq	#\1_bars_number-1,d7
 \1_get_yz_coordinates_loop
-		moveq	#-(sine_table_length/4),d1 ; - 90°
+		moveq	#-(sine_table_length/4),d1 ; - cos angle
 		move.l	(a0,d2.w*4),d0 ; sin(w)
-		add.w	d2,d1		; y angle - 90°
+		add.w	d2,d1		; y angle - cos angle
 		bmi.s	\1_get_yz_coordinates_skip
 		sub.w	d4,d1		; y angle + 180°
 		neg.w	d1
@@ -2584,9 +2591,9 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 \1_get_yz_coordinates_loop1
 		moveq	#\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2
-		moveq	#-(sine_table_length/4),d1 ; - 90°
+		moveq	#-(sine_table_length/4),d1 ; - cos angle
 		move.l	(a0,d2.w*4),d0	; sin(w)
-		add.w	d2,d1		; y angle - 90°
+		add.w	d2,d1		; y angle - cos angle
 		ext.w	d1
 		move.w	d1,(a1)+	; z vector
 		MULUF.L \1_y_radius*2,d0,d1 ; y' = yr*sin(w)
@@ -2617,9 +2624,9 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		ELSE
 			add.w	\4,d0
 		ENDC
-		cmp.w	d3,d0		; 360° ?
+		cmp.w	d3,d0		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip1
-		sub.w	d3,d0		; reset y angle
+		sub.w	d3,d0		; reset angle
 \1_get_yz_coordinates_skip1
 		move.w	d0,\1_y_angle(a3) 
 		MOVEF.W sine_table_length/2,d4 ; 180°
@@ -2631,9 +2638,9 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 \1_get_yz_coordinates_loop1
 		moveq	#\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2
-		moveq	#-(sine_table_length/4),d1 ; - 90°
+		moveq	#-(sine_table_length/4),d1 ; - cos angle
 		move.l	(a0,d2.w*4),d0	; sin(w)
-		add.w	d2,d1		; y angle - 90°
+		add.w	d2,d1		; y angle - cos angle
 		bmi.s	\1_get_yz_coordinates_skip2
 		sub.w	d4,d1		; y angle + 180°
 		neg.w	d1
@@ -2645,15 +2652,15 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		MULUF.W	(\3)/4,d0,d1	; y offset in cl
 		move.w	d0,(a1)+	; y
 		add.w	d5,d2		; y distance next bar
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip3
-		sub.w	d3,d2		; reset y angle
+		sub.w	d3,d2		; reset angle
 \1_get_yz_coordinates_skip3
 		dbf	d6,\1_get_yz_coordinates_loop2
 		addq.w	#\1_y_angle_step,d2
-		cmp.w	d3,d2		; 360° ?
+		cmp.w	d3,d2		; overflow ?
 		blt.s	\1_get_yz_coordinates_skip4
-		sub.w	d3,d2		; rset y angle
+		sub.w	d3,d2		; rset angle
 \1_get_yz_coordinates_skip4
 		dbf	d7,\1_get_yz_coordinates_loop1
 		rts
@@ -2783,6 +2790,7 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 ; _rgb8_color_table
 ; _rgb8_color_table_offset
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Labels prefix missing
 	ENDC
@@ -2964,6 +2972,7 @@ INIT_CUSTOM_ERROR_ENTRY		MACRO
 ; \2 POINTER:		Error text
 ; \3 BYTE_SIGNED:	Error text length
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error number missing
 	ENDC
@@ -3036,6 +3045,9 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 
 
 STONECRACKER_DECRUNCH		MACRO
+; Input
+; Result
+; no return value
 	addq.w	#QUADWORD_SIZE,a0	; skip ID string & security length
 	move.l	a1,a5
 	add.l	(a0)+,a1

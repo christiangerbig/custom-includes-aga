@@ -3,12 +3,14 @@ COP_MOVE			MACRO
 ; \1 WORD:	Source 16 bit value
 ; \2 WORD:	CUSTOM register offset
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_MOVE: Source missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_MOVE: Custom register offset missing
 	ENDC
+
 	move.w	#\2,(a0)+		; CUSTOM register offset
 	move.w	\1,(a0)+		; register value
 	ENDM
@@ -19,12 +21,14 @@ COP_MOVEQ			MACRO
 ; \1 WORD:	Source 16 bit value
 ; \2 WORD:	CUSTOM register offset
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_MOVEQ: Source missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_MOVEQ: Custom register offset missing
 	ENDC
+
 	move.l	#((\2)<<16)|((\1)&$ffff),(a0)+ ; CMOVE
 	ENDM
 
@@ -34,12 +38,14 @@ COP_WAIT			MACRO
 ; \1 BYTE:	X position (bits 2..8)
 ; \2 BYTE: 	Y Position (bits 0..7)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_WAIT: X position missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_WAIT: Y osition missing
 	ENDC
+
 	move.l	#((((\2)<<24)|((((\1)/4)*2)<<16))|$10000)|$fffe,(a0)+ ; CWAIT
 	ENDM
 
@@ -47,6 +53,7 @@ COP_WAIT			MACRO
 COP_WAITBLIT			MACRO
 ; Input
 ; Result
+; no return value
 	move.l	#$00010000,(a0)+	; wait for blitter
 	ENDM
 
@@ -56,12 +63,14 @@ COP_WAITBLIT2			MACRO
 ; \1 BYTE:	X position (bits 2..8)
 ; \2 BYTE:	Y Position (bits 0..7)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_WAITBLIT2: X position missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_WAITBLIT2: Y position missing
 	ENDC
+
 	move.l	#((((\2)<<24)|((((\1)/4)*2)<<16))|$10000)|$7ffe,(a0)+ ; CWAIT & wait for blitter
 	ENDM
 
@@ -71,12 +80,14 @@ COP_SKIP			MACRO
 ; \1 BYTE:	X position (bits 2..8)
 ; \2 BYTE:	Y Position (bits 0..7)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_SKIP: X position missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_SKIP: Y position missing
 	ENDC
+
 	move.l	#((\2)<<24)|((((\1)/4)*2)<<16)|$ffff,(a0)+ ; CSKIP
 	ENDM
 
@@ -110,12 +121,14 @@ COP_INIT_PLAYFIELD_REGISTERS	MACRO
 ; fmode_bits
 ; pf1_plane_moduli
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_PLAYFIELD_REGISTERS: Labels prefix missing
 	ENDC
 	IFC "","\1"
 		FAIL Macro COP_INIT_PLAYFIELD_REGISTERS: Type of display missing
 	ENDC
+
 	CNOP 0,4
 	IFC "","\3"
 \1_init_playfield_props
@@ -222,9 +235,11 @@ COP_INIT_BITPLANE_POINTERS	MACRO
 ; Global reference
 ; pf_depth
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BITPLANE_POINTERS: Labels prefix missing
 	ENDC
+
 	CNOP 0,4
 \1_init_plane_pointers
 	move.w	#BPL1PTH,d0
@@ -254,6 +269,7 @@ COP_SET_BITPLANE_POINTERS	MACRO
 ; pf1_depth3
 ; pf2_depth3
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_SET_BITPLANE_POINTERS: Labels prefix missing
 	ENDC
@@ -263,6 +279,7 @@ COP_SET_BITPLANE_POINTERS	MACRO
 	IFC "","\3"
 		FAIL Macro COP_SET_BITPLANE_POINTERS: Number of bitplanes playfield1 missing
 	ENDC
+
 	CNOP 0,4
 \1_set_plane_pointers
 	IFC "","\4"
@@ -336,9 +353,11 @@ COP_INIT_SPRITE_POINTERS	MACRO
 ; Global reference
 ; spr_number
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_SPRITE_POINTERS: Labels prefix missing
 	ENDC
+
 	CNOP 0,4
 \1_init_sprite_pointers
 	move.w	#SPR0PTH,d0
@@ -361,6 +380,7 @@ COP_SET_SPRITE_POINTERS		MACRO
 ; Global reference
 ; spr_pointers_display
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_SET_SPRITE_POINTERS: Copperlist labels prefix missing
 	ENDC
@@ -370,6 +390,7 @@ COP_SET_SPRITE_POINTERS		MACRO
 	IFC "","\3"
 		FAIL Macro COP_SET_SPRITE_POINTERS: Number of sprites missing
 	ENDC
+
 	CNOP 0,4
 \1_set_sprite_pointers
 	move.l	\1_\2(a3),a1
@@ -392,13 +413,15 @@ COP_SET_SPRITE_POINTERS		MACRO
 
 COP_SELECT_COLOR_HIGH_BANK	MACRO
 ; Input
-; \1 NUMBER:	[0..7] color bank number
+; \1 NUMBER:	[0..7] colour bank number
 ; \2 WORD:	BPLCON3 bits (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_SELECT_COLOR_HIGH_BANK MACRO: Color bank number missing
 	ENDC
-		COP_MOVEQ bplcon3_bits1|(BPLCON3F_BANK0*\1),BPLCON3
+
+	COP_MOVEQ bplcon3_bits1|(BPLCON3F_BANK0*\1),BPLCON3
 	IFNC "","\2"
 		or.w	#\2,-WORD_SIZE(a0)
 	ENDC
@@ -407,15 +430,17 @@ COP_SELECT_COLOR_HIGH_BANK	MACRO
 
 COP_SELECT_COLOR_LOW_BANK	MACRO
 ; Input
-; \1 NUMBER:	[0..7] color bank number
+; \1 NUMBER:	[0..7] coloir bank number
 ; \2 WORD:	BPLCON3 bits (optional)
 ; Global reference
 ; bplcon3_bits2
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_SELECT_COLOR_LOW_BANK MACRO: Color bank number missing
 	ENDC
-		COP_MOVEQ bplcon3_bits2|(BPLCON3F_BANK0*\1),BPLCON3
+
+	COP_MOVEQ bplcon3_bits2|(BPLCON3F_BANK0*\1),BPLCON3
 	IFNC "","\2"
 		or.w	#\2,-WORD_SIZE(a0)
 	ENDC
@@ -424,22 +449,24 @@ COP_SELECT_COLOR_LOW_BANK	MACRO
 
 COP_LOAD_COLORMAP_HIGH		MACRO
 ; Input
-; \1 WORD:		First color register offset
-; \2 BYTE_SIGNED:	Number of colors
+; \1 WORD:		1st colour register offset
+; \2 BYTE_SIGNED:	Number of colours
 ; \3 POINTER:		Color table (optional)
 ; Global reference
 ; cop_init_colors
 ; Result
+; no return value
 	IFC "","\1"
-		FAIL Macro COP_LOAD_COLORMAP_HIGH: First color register offset missing
+		FAIL Macro COP_LOAD_COLORMAP_HIGH: 1st colour register offset missing
 	ENDC
 	IFC "","\2"
-		FAIL Macro COP_LOAD_COLORMAP_HIGH: Number of colors missing
+		FAIL Macro COP_LOAD_COLORMAP_HIGH: Number of colours missing
 	ENDC
-	move.w	#\1,d3			; 1st color register offset
+
+	move.w	#\1,d3			; 1st colour register offset
 	moveq	#\2-1,d7		; number of colours
 	IFNC "","\3"
-		lea	\3(pc),a1	; color table
+		lea	\3(pc),a1	; colour table
 	ENDC
 	bsr	cop_init_high_colors
 	ENDM
@@ -447,22 +474,24 @@ COP_LOAD_COLORMAP_HIGH		MACRO
 
 COP_LOAD_COLORMAP_LOW		MACRO
 ; Input
-; \1 WORD:		First color register offset
-; \2 BYTE_SIGNED:	  Number of colors
-; \3 POINTER:		Color table (optional)
+; \1 WORD:		1st colour register offset
+; \2 BYTE_SIGNED:	Number of colours
+; \3 POINTER:		Colour table (optional)
 ; Global reference
 ; cop_init_colors
 ; Result
+; no return value
 	IFC "","\1"
-		FAIL Macro COP_LOAD_COLORMAP_LOW: First color register offset missing
+		FAIL Macro COP_LOAD_COLORMAP_LOW: 1st colour register offset missing
 	ENDC
 	IFC "","\2"
-		FAIL Macro COP_LOAD_COLORMAP_LOW: Number of colors missing
+		FAIL Macro COP_LOAD_COLORMAP_LOW: Number of colours missing
 	ENDC
-	move.w	#\1,d3			; 1st color register offset
+
+	move.w	#\1,d3			; 1st colour register offset
 	moveq	#\2-1,d7		; number of colours
 	IFNC "","\3"
-		lea	\3(pc),a1	; color table
+		lea	\3(pc),a1	; colour table
 	ENDC
 	bsr	cop_init_low_colors
 	ENDM
@@ -481,9 +510,11 @@ COP_INIT_COLOR00_SCREEN		MACRO
 ; \1_hstart1
 ; \1_display_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_COLOR00_SCREEN: Copperlist label prefix missing
 	ENDC
+
 	CNOP 0,4
 \1_init_color00_screen
 	move.l	#(((\1_vstart1<<24)|(((\1_hstart1/4)*2)<<16))|$10000)|$fffe,d0 ; CWAIT
@@ -537,6 +568,7 @@ COP_RESET_COLOR00		MACRO
 	IFC "","\3"
 		FAIL Macro COP_RESET_COLOR: Y position missing
 	ENDC
+
 	CNOP 0,4
 \1_reset_color00
 	COP_WAIT \2,(\3)&$ff
@@ -570,6 +602,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 ; color00_high_bits
 ; color00_low_bits
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Copperlist label prefix missing
 	ENDC
@@ -594,6 +627,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 	IFC "","\8"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Boolean background effect missing
 	ENDC
+
 	CNOP 0,4
 \1_init_bplcon4_chunky
 	IFNE \8
@@ -635,9 +669,9 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 		move.l	a4,-(a7)
 		move.l	#(((\3<<24)|(((\2/4)*2)<<16))|$10000)|$fffe,d0 ; CWAIT
 		IFEQ \7
-			move.l	#(BPLCON3<<16)+bplcon3_bits3,d1 ; high color
+			move.l	#(BPLCON3<<16)+bplcon3_bits3,d1 ; high colour
 		ELSE
-			move.l	#(BPLCON3<<16)+bplcon3_bits1,d1 ; high color
+			move.l	#(BPLCON3<<16)+bplcon3_bits1,d1 ; high colour
 		ENDC
 		IFEQ \7
 			move.l	#(COLOR31<<16)+color00_high_bits,a2
@@ -650,9 +684,9 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 			move.l	#(COLOR00<<16)+color00_low_bits,a4
 		ENDC
 		IFEQ \7
-			move.l	#(BPLCON3<<16)+bplcon3_bits4,d3 ; low color
+			move.l	#(BPLCON3<<16)+bplcon3_bits4,d3 ; low colour
 		ELSE
-			move.l	#(BPLCON3<<16)+bplcon3_bits2,d3 ; low color
+			move.l	#(BPLCON3<<16)+bplcon3_bits2,d3 ; low colour
 		ENDC
 		move.l	#(BPLCON4<<16)|(bplcon4_bits&$00ff),d4
 		IFEQ \6
@@ -707,6 +741,7 @@ COP_INIT_BPLCON1_CHUNKY	MACRO
 ; Global reference
 ; bplcon1_bits
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: Copperlist label prefix missing
 	ENDC
@@ -722,6 +757,7 @@ COP_INIT_BPLCON1_CHUNKY	MACRO
 	IFC "","\5"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: Height missing
 	ENDC
+
 	CNOP 0,4
 \1_init_bplcon1_chunky
 	move.l	#(((\3<<24)|(((\2/4)*2)<<16))|$10000)|$fffe,d0 ; CWAIT
@@ -730,7 +766,7 @@ COP_INIT_BPLCON1_CHUNKY	MACRO
 	ELSE
 		move.l	#(BPLCON1<<16)|\6,d1
 	ENDC
-	move.l	#$01000000,d3
+	move.l	#1<<24,d3
 	MOVEF.W \5-1,d7			; number of lines
 \1_init_bplcon1_chunky_loop1
 	move.l	d0,(a0)+		; CWAIT
@@ -751,6 +787,7 @@ COP_INIT_COPINT			MACRO
 ; \3 WORD:	Y postion (optional)
 ; \4 STRING:	["YWRAP"] (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_COPINT: Copperlist label prefix missing
 	ENDC
@@ -764,6 +801,7 @@ COP_INIT_COPINT			MACRO
 			COP_WAIT \2,\3
 		ENDC
 	ENDC
+
 	COP_MOVEQ INTF_COPER|INTF_SETCLR,INTREQ
 	rts
 	ENDM
@@ -778,12 +816,14 @@ COPY_COPPERLIST			MACRO
 ; \1_construction2
 ; \1_copperlist_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro COPY_COPPERLIST: Copperlist label prefix missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro COPY_COPPERLIST: Number of copperlists missing
 	ENDC
+
 	CNOP 0,4
 \1_copy_copperlist
 	IFEQ \2-2
@@ -820,6 +860,7 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 ; \1_image_y_size
 ; \1_image_color_table
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY: Labels prefix missing
 	ENDC
@@ -829,6 +870,7 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_image_data
 	move.l	a4,-(a7)
@@ -840,42 +882,42 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 		move.l	\2(\3),a2
 	ENDC
 	move.w	#\1_image_plane_width*(\1_image_depth-1),a4
-	moveq	#16,d1			; color 16
+	moveq	#16,d1			; colour 16
 	MOVEF.W	\1_image_y_size-1,d7
 \1_convert_image_data_loop1
 	moveq	#\1_image_plane_width-1,d6
 \1_convert_image_data_loop2
 	moveq	#8-1,d5			; number of bits in byte
 \1_convert_image_data_loop3
-	moveq	#0,d0			; color 00
+	moveq	#0,d0			; colour 00
 	IFGE \1_image_depth-1
 		btst	d5,(a0)
 		beq.s	\1_convert_image_data_skip1
-		addq.w	#1,d0		; increase color number
+		addq.w	#1,d0		; increase colour number
 \1_convert_image_data_skip1
 	ENDC
 	IFGE \1_image_depth-2
 		btst	d5,\1_image_plane_width*1(a0)
 		beq.s	\1_convert_image_data_skip2
-		addq.w	#2,d0		; increase color number
+		addq.w	#2,d0		; increase colour number
 \1_convert_image_data_skip2
 	ENDC
 	IFGE \1_image_depth-3
 		btst	d5,\1_image_plane_width*2(a0)
 		beq.s	\1_convert_image_data_skip3
-		addq.w	#4,d0		; increase color number
+		addq.w	#4,d0		; increase colour number
 \1_convert_image_data_skip3
 	ENDC
 	IFGE \1_image_depth-4
 		btst	d5,\1_image_plane_width*3(a0)
 		beq.s	\1_convert_image_data_skip4
-		addq.w	#8,d0		; increase color number
+		addq.w	#8,d0		; increase colour number
 \1_convert_image_data_skip4
 	ENDC
 	IFEQ \1_image_depth-5
 		btst	d5,\1_image_plane_width*4(a0)
 		beq.s	\1_convert_image_data_skip5
-		add.w	d1,d0		; increase color number
+		add.w	d1,d0		; increase colour number
 \1_convert_image_data_skip5
 	ENDC
 	move.w	(a1,d0.l*2),(a2)+	; RGB4
@@ -901,6 +943,7 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 ; \1_image_y_size
 ; \1_image_color_table
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY: Labels prefix missing
 	ENDC
@@ -910,6 +953,7 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_image_data
 	movem.l	a4-a6,-(a7)
@@ -920,8 +964,8 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 	ELSE
 		move.l	\2(\3),a2
 	ENDC
-	move.w	#16,a4			; color 16
-	move.w	#32,a5			; color 32
+	move.w	#16,a4			; colour 16
+	move.w	#32,a5			; colour 32
 	move.w	#\1_image_plane_width*(\1_image_depth-1),a6
 	moveq	#$30,d3
 	moveq	#MASK_NIBBLE_LOW,d4
@@ -932,32 +976,32 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 \1_convert_image_data_loop2
 	moveq	#8-1,d5			; number of bits in byte
 \1_convert_image_data_loop3
-	moveq	#0,d0			; color 00
+	moveq	#0,d0			; colour 00
 	btst	d5,(a0)
 	beq.s	\1_convert_image_data_skip1
-	addq.w	#1,d0			; increase color number
+	addq.w	#1,d0			; increase colour number
 \1_convert_image_data_skip1
 	btst	d5,\1_image_plane_width*1(a0)
 	beq.s	\1_convert_image_data_skip2
-	addq.w	#2,d0			; increase color number
+	addq.w	#2,d0			; increase colour number
 \1_convert_image_data_skip2
 	btst	d5,\1_image_plane_width*2(a0)
 	beq.s	\1_convert_image_data_skip3
-	addq.w	#4,d0			; increase color number
+	addq.w	#4,d0			; increase colour number
 \1_convert_image_data_skip3
 	btst	d5,\1_image_plane_width*3(a0)
 	beq.s	\1_convert_image_data_skip4
-	addq.w	#8,d0			; increase color number
+	addq.w	#8,d0			; increase colour number
 \1_convert_image_data_skip4
 	btst	d5,\1_image_plane_width*4(a0)
 	beq.s	\1_convert_image_data_skip5
-	add.w	a4,d0			; increase color number
+	add.w	a4,d0			; increase colour number
 \1_convert_image_data_skip5
 	btst	d5,\1_image_plane_width*5(a0)
 	beq.s	\1_convert_image_data_skip6
-	add.w	a5,d0			; increase color number
+	add.w	a5,d0			; increase colour number
 \1_convert_image_data_skip6
-	move.l	d0,d1			; color number
+	move.l	d0,d1			; colour number
 	and.b	d3,d1			; bit 4 or 5 set ?
 	bne.s	\1_convert_image_data_skip7
 	move.w	(a1,d0.l*2),d2		; RGB4
@@ -1011,6 +1055,7 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 ; \1_image_y_size
 ; \1_image_color_table
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: Labels-Prefix missing
 	ENDC
@@ -1018,12 +1063,13 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: BPLAM table missing
 	ENDC
 	IFC "","\3"
-		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY:  base missing
+		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: Pointer base missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_image_data
 	movem.l a4-a6,-(a7)
-	moveq	#16,d3			; color 16
+	moveq	#16,d3			; colour 16
 	move.w	#RB_NIBBLES_MASK,d4
 	lea	\1_image_data,a0
 	lea	\1_image_color_table(pc),a1
@@ -1032,62 +1078,62 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 	ELSE
 		move.l	\2(\3),a2
 	ENDC
-	move.w	#32,a4			; color 32
-	move.w	#64,a5			; color 64
-	move.w	#128,a6			; color 128
+	move.w	#32,a4			; colour 32
+	move.w	#64,a5			; colour 64
+	move.w	#128,a6			; colour 128
 	MOVEF.W \1_image_y_size-1,d7
 \1_convert_image_loop1
 	moveq	#\1_image_plane_width-1,d6
 \1_convert_image_loop2
 	moveq	#8-1,d5			; number of bits in byte
 \1_convert_image_loop3
-	moveq	#0,d0			; color 00
+	moveq	#0,d0			; colour 00
 	IFGE \1_image_depth-1
 		btst	d5,(a0)
 		beq.s	\1_convert_image_skip1
-		addq.w	#1,d0		; increase color number
+		addq.w	#1,d0		; increase colour number
 \1_convert_image_skip1
 	ENDC
 	IFGE \1_image_depth-2
 		btst	5,\1_image_plane_width*1(a0)
 		beq.s	\1_convert_image_skip2
-		addq.w	#2,d0		; increase color number
+		addq.w	#2,d0		; increase colour number
 \1_convert_image_skip2
 	ENDC
 	IFGE \1_image_depth-3
 		btst	d5,\1_image_plane_width*2(a0)
 		beq.s	\1_convert_image_skip3
-		addq.w	#4,d0		; increase color number
+		addq.w	#4,d0		; increase colour number
 \1_convert_image_skip3
 	ENDC
 	IFGE \1_image_depth-4
 		btst	d5,\1_image_plane_width*3(a0)
 		beq.s	\1_convert_image_skip4
-		addq.w	#8,d0		; increase color number
+		addq.w	#8,d0		; increase colour number
 \1_convert_image_skip4
 	ENDC
 	IFGE \1_image_depth-5
 		btst	d5,\1_image_plane_width*4(a0)
 		beq.s	\1_convert_image_skip5
-		add.w	d3,d0		; increase color number
+		add.w	d3,d0		; increase colour number
 \1_convert_image_skip5
 	ENDC
 	IFGE \1_image_depth-6
 		btst	d5,\1_image_plane_width*5(a0)
 		beq.s	\1_convert_image_skip6
-		add.w	a4,d0		; increase color number
+		add.w	a4,d0		; increase colour number
 \1_convert_image_skip6
 	ENDC
 	IFGE \1_image_depth-7
 		btst	d5,\1_image_plane_width*6(a0)
 		beq.s	\1_convert_image_skip7
-		add.w	a5,d0		; increase color number
+		add.w	a5,d0		; increase colour number
 \1_convert_image_skip7
 	ENDC
 	IFEQ \1_image_depth-8
 		btst	d5,\1_image_plane_width*7(a0)
 		beq.s	\1_convert_image_skip8
-		add.w	a6,d0		; increase color number
+		add.w	a6,d0		; increase colour number
 \1_convert_image_skip8
 	ENDC
 	move.l	(a1,d0.l*4),d0		; RGB8
@@ -1120,6 +1166,7 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 ; \1_image_y_size
 ; \1_image_color_table
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY: Labels-Prefix missing
 	ENDC
@@ -1129,6 +1176,7 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_image_data
 	movem.l	a3-a6,-(a7)
@@ -1142,52 +1190,52 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 	ELSE
 		move.l	\2(\3),a2
 	ENDC
-	move.w	#16,a3			; color 16
-	move.w	#32,a4			; color 32
-	move.w	#64,a5			; color 64
-	move.w	#128,a6			; color 128
+	move.w	#16,a3			; colour 16
+	move.w	#32,a4			; colour 32
+	move.w	#64,a5			; colour 64
+	move.w	#128,a6			; colour 128
 	move.w	#\1_image_plane_width*(\1_image_depth-1),a7
 	MOVEF.W	\1_image_y_size-1,d7
 \1_translate_image_data_loop1
-	moveq	#0,d2			; color 00
+	moveq	#0,d2			; colour 00
 	moveq	#\1_image_plane_width-1,d6
 \1_translate_image_data_loop2
 	moveq	#8-1,d5			; number of bits in byte
 \1_translate_image_data_loop3
-	moveq	#0,d0			; color 00
+	moveq	#0,d0			; colour 00
 	btst	d5,(a0)
 	beq.s	\1_translate_image_data_skip1
-	addq.w	#1,d0			; increase color number
+	addq.w	#1,d0			; increase colour number
 \1_translate_image_data_skip1
 	btst	d5,\1_image_plane_width*1(a0)
 	beq.s	\1_translate_image_data_skip2
-	addq.w	#2,d0			; increase color number
+	addq.w	#2,d0			; increase colour number
 \1_translate_image_data_skip2
 	btst	d5,\1_image_plane_width*2(a0)
 	beq.s	\1_translate_image_data_skip3
-	addq.w	#4,d0			; increase color number
+	addq.w	#4,d0			; increase colour number
 \1_translate_image_data_skip3
 	btst	d5,\1_image_plane_width*3(a0)
 	beq.s	\1_translate_image_data_skip4
-	addq.w	#8,d0			; increase color number
+	addq.w	#8,d0			; increase colour number
 \1_translate_image_data_skip4
 	btst	d5,\1_image_plane_width*4(a0)
 	beq.s	\1_translate_image_data_skip5
-	add.w	a3,d0			; increase color number
+	add.w	a3,d0			; increase colour number
 \1_translate_image_data_skip5
 	btst	d5,\1_image_plane_width*5(a0)
 	beq.s	\1_translate_image_data_skip6
-	add.w	a4,d0			; increase color number
+	add.w	a4,d0			; increase colour number
 \1_translate_image_data_skip6
 	btst	d5,\1_image_plane_width*6(a0)
 	beq.s	\1_translate_image_data_skip7
-	add.w	a5,d0			; increase color number
+	add.w	a5,d0			; increase colour number
 \1_translate_image_data_skip1
 	btst	d5,\1_image_plane_width*7(a0)
 	beq.s	\1_translate_image_data_skip8
-	add.w	a6,d0			; increase color number
+	add.w	a6,d0			; increase colour number
 \1_translate_image_data_skip8
-	move.l	d0,d1			; color number
+	move.l	d0,d1			; colour number
 	and.b	d3,d1			; bit 6 or 7 set ?
 	bne.s	\1_translate_image_data_skip9
 	move.l	(a1,d0.l*4),d2		; fetch RGB8
@@ -1248,6 +1296,7 @@ CONVERT_IMAGE_TO_BPLCON4_CHUNKY	MACRO
 ; _image_depth
 ; _image_y_size
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY: Size missing
 	ENDC
@@ -1260,6 +1309,7 @@ CONVERT_IMAGE_TO_BPLCON4_CHUNKY	MACRO
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_convert_image_data
 	IFGE \1_image_depth-5
@@ -1367,13 +1417,15 @@ SWAP_COPPERLIST			MACRO
 ; _construction2
 ; _display
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SWAP_COPPERLIST: Copperlist label prefix missing
 	ENDC
 	IFC "","\2"
 		FAIL Macro SWAP_COPPERLIST: Number of copperlists missing
 	ENDC
-		CNOP 0,4
+
+	CNOP 0,4
 \1_swap_copperlist
 	IFEQ \2-2
 		move.l	\1_construction2(a3),a0
@@ -1398,9 +1450,11 @@ SET_COPPERLIST			MACRO
 ; Global reference
 ; _display
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SET_COPPERLIST: Copperlist label prefix missing
 	ENDC
+
 	IFC "cl1","\1"
 		CNOP 0,4
 cl1_set_copperlist
@@ -1428,6 +1482,7 @@ CLEAR_COLOR00_SCREEN		MACRO
 ; color00_low_bits
 ; \1_clear_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Labels prefix missing
 	ENDC
@@ -1443,6 +1498,7 @@ CLEAR_COLOR00_SCREEN		MACRO
 	IFC "","\5"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Number of commands per loop missing
 	ENDC
+
 	CNOP 0,4
 \1_\2_clear_copperlist
 	IFC "16","\5"
@@ -1579,6 +1635,7 @@ CLEAR_BPLCON4_CHUNKY		MACRO
 ; \1_clear_blit_x_size
 ; \1_clear_blit_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro CLEAR_CHUNKY: Labels prefix missing
 	ENDC
@@ -1594,6 +1651,7 @@ CLEAR_BPLCON4_CHUNKY		MACRO
 	IFC "","\5"
 		FAIL Macro CLEAR_CHUNKY: Boolean quick clear missing
 	ENDC
+
 	CNOP 0,4
 \1_\2_clear_copperlist
 	move.l	\2_\3(a3),a0
@@ -1633,6 +1691,7 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 ; \1_restore_blit_x_size
 ; \1_restore_blit_y_size
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Labels prefix missing
 	ENDC
@@ -1648,6 +1707,7 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 	IFC "","\5"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Number of commands per loop missing
 	ENDC
+
 	CNOP 0,4
 \1_\2_restore_copperlist
 	IFEQ \1_restore_cl_cpu_enabled
@@ -1757,6 +1817,7 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 ; \2_display_width
 ; \1_bars_number
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Size missing
 	ENDC
@@ -1781,6 +1842,7 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 	IFC "","\7"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_set_background_bars
 	movem.l	a4-a5,-(a7)
@@ -1849,6 +1911,7 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 ; \2_display_width
 ; \1_bars_number
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Size missing
 	ENDC
@@ -1873,6 +1936,7 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 	IFC "","\7"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS:  base missing
 	ENDC
+
 	CNOP 0,4
 \1_set_foreground_bars
 	movem.l	a4-a5,-(a7)
@@ -1928,6 +1992,7 @@ COPY_TWISTED_BAR		MACRO
 ; \3 STRING:	"extension[1..n]"
 ; \4 NUMBER:	[14, 15, 32, 48] bar height in lines
 ; Result
+; no return value
 	IFC "","\0"
 		FAIL Macro COPY_TWISTED_BAR: Size missing
 	ENDC
@@ -1943,6 +2008,7 @@ COPY_TWISTED_BAR		MACRO
 	IFC "","\4"
 		FAIL Macro COPY_TWISTED_BAR: Bar height missing
 	ENDC
+
 	IFC "B","\0"
 		IFEQ \1_\4-15
 			movem.l	(a1),d0-d3 ; fetch 15 values

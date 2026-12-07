@@ -1,6 +1,7 @@
 WAITBLIT			MACRO
 ; Input
 ; Result
+; no return value
 wait_blitter_loop\@
 	btst	#DMAB_BLTDONE-8,(a6)
 	bne.s	wait_blitter_loop\@
@@ -11,6 +12,7 @@ WAITBLITQ			MACRO
 ; Input
 ; \1 STRING:	data register for BBUSY bit
 ; Result
+; no return value
 wait_blitter_quick_loop\@
 	btst	\1,(a6)
 	bne.s	wait_blitter_quick_loop\@
@@ -59,28 +61,28 @@ GET_LINE_PARAMETERS		MACRO
 		MULUF.W	(\4)/2,d1,d4	; y offset in playfield
 	ENDC
 	add.w	d0,d1			; add y offset
-	MULUF.L	2,d1,d0			; byte x/y offset
+	MULUF.L	2,d1			; xy offset in playfield
 	cmp.w	d2,d3			; dx <= dy ?
 	ble.s	\1_get_line_parameters_skip3
 	SUBF.W	BLTCON1F_SUD,d5
 	exg	d2,d3			; swap dx with dy
-	MULUF.W	2,d5,d0			; octant #6,7
+	MULUF.W	2,d5			; octant #6,7
 \1_get_line_parameters_skip3
-	MULUF.W 4,d3,d0			; 4*dy
+	MULUF.W 4,d3			; 4*dy
 	move.w	d5,d0			; store octant
 	move.w	d3,d4			; 4*dy
 	swap	d4			; high word: 4*dy
-	MULUF.W	2,d2,d4			; dx*2
+	MULUF.W	2,d2			; dx*2
 	move.w	d3,d4			; low word: 4*dy
 	sub.w	d2,d3			; (4*dy)-(2*dx)
 	bpl.s	\1_get_line_parameters_skip4
 	or.w	#BLTCON1F_SIGN,d0
 \1_get_line_parameters_skip4
 	IFC "","\3"
-		MULUF.W	2,d2,d5		; 2*(2*dx) = 4*dx
+		MULUF.W	2,d2		; 2*(2*dx) = 4*dx
 		sub.w	d2,d4		; low word: (4*dy)-(4*dx)
 		addq.w	#1*4,d2		; (4*dx)+(1*4)
-		MULUF.W WORD_BITS,d2,d5	; ((4*dx)+(1*4))*16 = length
+		MULUF.W WORD_BITS,d2	; ((4*dx)+(1*4))*16 = length
 		addq.w	#WORD_SIZE,d2	; width
 	ENDC
 	ENDM

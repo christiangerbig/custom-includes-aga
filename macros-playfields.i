@@ -11,6 +11,7 @@ DUALPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 	IFC "","\2"
 		FAIL Macro DUALPF_SOFTSCROLL_64PIXEL_LORES: PF1 y shift missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$00ff,\1	; -- -- -- -- -- -- -- -- H7 H6 H5 H4 H3 H2 H1 H0
 	ELSE
@@ -47,6 +48,7 @@ PF_SOFTSCROLL_8PIXEL_LORES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_LORES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$001f,\1	; -- -- -- -- -- -- -- -- -- -- -- H4 H3 H2 H1 H0
 	ELSE
@@ -75,6 +77,7 @@ PF_SOFTSCROLL_16PIXEL_LORES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_LORES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$003f,\1	; -- -- -- -- -- -- -- -- -- -- H5 H4 H3 H2 H1 H0
 	ELSE
@@ -101,6 +104,7 @@ PF_SOFTSCROLL_64PIXEL_LORES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_64PIXEL_LORES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$00ff,\1	; -- -- -- -- -- -- -- -- H7 H6 H5 H4 H3 H2 H1 H0
 	ELSE
@@ -145,6 +149,7 @@ ODDPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 	IFC "","\1"
 		FAIL Macro ODDPF_SOFTSCROLL_64PIXEL_LORES: X shift missing
 	ENDC
+
 	IFC "","\2"
 		and.w	#$00ff,\1	; -- -- -- -- -- -- -- -- H7 H6 H5 H4 H3 H2 H1 H0
 	ELSE
@@ -166,6 +171,7 @@ EVENPF_SOFTSCROLL_16PIXEL_LORES	MACRO
 	IFC "","\1"
 		FAIL Macro EVENPF_SOFTSCROLL_16PIXEL_LORES: X shift missing
 	ENDC
+
 	IFC "","\2"
 		and.w	#$003f,\1	; -- -- -- -- -- -- -- -- -- -- H5 H4 H3 H2 H1 H0
 	ELSE
@@ -187,6 +193,7 @@ EVENPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 	IFC "","\1"
 		FAIL Macro EVENPF_SOFTSCROLL_64PIXEL_LORES: X shift missing
 	ENDC
+
 	IFC "","\2"
 		and.w	#$00ff,\1	; -- -- -- -- -- -- -- -- H7 H6 H5 H4 H3 H2 H1 H0
 	ELSE
@@ -213,6 +220,7 @@ PF_SOFTSCROLL_8PIXEL_HIRES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_HIRES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$000f,\1	; -- -- -- -- -- -- -- -- -- -- -- -- H3 H2 H1 H0
 	ELSE
@@ -241,6 +249,7 @@ PF_SOFTSCROLL_16PIXEL_HIRES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_HIRES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$001f,\1	; -- -- -- -- -- -- -- -- -- -- -- H4 H3 H2 H1 H0
 	ELSE
@@ -268,6 +277,7 @@ PF_SOFTSCROLL_8PIXEL_SHIRES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_SHIRES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$0003,\1	; -- -- -- -- -- -- -- -- -- -- -- -- -- -- H1 H0
 	ELSE
@@ -296,6 +306,7 @@ PF_SOFTSCROLL_16PIXEL_SHIRES	MACRO
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_SHIRES: Scratch register missing
 	ENDC
+
 	IFC "","\3"
 		and.w	#$0007,\1	; -- -- -- -- -- -- -- -- -- -- -- -- -- H2 H1 H0
 	ELSE
@@ -312,8 +323,8 @@ PF_SOFTSCROLL_16PIXEL_SHIRES	MACRO
 
 SWAP_PLAYFIELD_BUFFERS		MACRO
 ; Input
-; \1 STRING:		Labels prefix
-; \2 NUMBER:		Number of playfields [2,3]
+; \1 STRING:	Labels prefix
+; \2 NUMBER:	Number of playfields [2,3]
 ; Global reference
 ; _construction1
 ; _construction2
@@ -325,6 +336,7 @@ SWAP_PLAYFIELD_BUFFERS		MACRO
 	IFC "","\2"
 		FAIL Macro SWAP_PLAYFIELDS: Number of playfields missing
 	ENDC
+
 	CNOP 0,4
 \1_swap_playfield
 	IFEQ \2-2
@@ -359,6 +371,7 @@ SET_PLAYFIELD			MACRO
 	IFC "","\2"
 		FAIL Macro SET_PLAYFIELD: Playfield depth missing
 	ENDC
+
 	CNOP 0,4
 \1_set_playfield
 	move.l	\1_display(a3),a0
@@ -402,6 +415,7 @@ SET_DUAL_PLAYFIELD		MACRO
 	IFC "","\2"
 		FAIL Macro SET_DUAL_PLAYFIELD: Playfield depth missing
 	ENDC
+
 	CNOP 0,4
 \1_set_dual_playfield
 	move.l	\1_display(a3),a0
