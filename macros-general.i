@@ -1590,7 +1590,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; \2 LABEL:	Sub routine acheck control codes (optional)
 ; \3 STRING:	["NORESTART"] (optional)
 ; \4 STRING:	["BACKWARDS"] (optional)
-; \5 STRING:	Offset next character image (optional)
+; \5 STRING:	Step to next ASCII code (optional)
 ; Global reference
 ; _text_table_start
 ; _text
@@ -1652,23 +1652,23 @@ GET_NEW_CHAR_IMAGE		MACRO
 		IFC "","\5"
 			subq.w	#BYTE_SIZE,d1 ; next character
 		ELSE
-			SUBF.W	\1_\5,d1 ; next character
+			sub.w	#\5,d1 ; next character
 		ENDC
 	ELSE
 		IFLT \1_origin_char_x_size-32
 			IFC "","\5"
 				addq.w	#BYTE_SIZE,d1 ; next character
 			ELSE
-				ADDF.W	\1_\5,d1 ; next character
+				add.w	#\5,d1 ; next character
 			ENDC
 		ELSE
-		IFNE \1_text_char_x_size-16
-			IFC "","\5"
-				addq.w	#BYTE_SIZE,d1 ; next character
-			ELSE
-				ADDF.W	\1_\5,d1 ; next character
+			IFNE \1_text_char_x_size-16
+				IFC "","\5"
+					addq.w	#BYTE_SIZE,d1 ; next character
+				ELSE
+					add.w	#\5,d1 ; next character
+				ENDC
 			ENDC
-		ENDC
 		ENDC
 	ENDC
 
@@ -1697,7 +1697,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 				IFC "","\5"
 					addq.w	#BYTE_SIZE,d1 ; next character
 				ELSE
-					ADDF.W	\1_\5,d1 ; next character
+					add.w	#\5,d1 ; next character
 				ENDC
 				addq.l	#WORD_SIZE,d0 ; 2nd part of character image
 				move.w	d1,\1_text_table_start(a3)
@@ -1717,7 +1717,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 				IFC "","\5"
 					addq.w	#BYTE_SIZE,d1 ; next character
 				ELSE
-					ADDF.W	\1_\5,d1 ; next character
+					add.w	#\5,d1 ; next character
 				ENDC
 				move.w	d1,\1_text_table_start(a3)
 				moveq	#0,d3 ; reset words counter
@@ -1734,7 +1734,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 			IFC "","\5"
 				addq.w	#BYTE_SIZE,d1 ; next character
 			ELSE
-				ADDF.W	\1_\5,d1 ; next character
+				add.w	#\5,d1 ; next character
 			ENDC
 			IFGE \1_origin_char_x_size-32
 				IFEQ \1_text_char_x_size-16
