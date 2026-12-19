@@ -798,19 +798,19 @@ init_easy_request
 init_pal_screen_tags
 		lea	pal_screen_tags(pc),a0
 		move.l	#SA_Left,(a0)+
-			moveq	#pal_screen_left,d2
+			MOVEF.W	pal_screen_left,d2
 		move.l	d2,(a0)+
 		move.l	#SA_Top,(a0)+
-		moveq	#pal_screen_top,d2
+		MOVEF.W	pal_screen_top,d2
 		move.l	d2,(a0)+
 		move.l	#SA_Width,(a0)+
-		moveq	#pal_screen_x_size,d2
+		MOVEF.W	pal_screen_x_size,d2
 		move.l	d2,(a0)+
 		move.l	#SA_Height,(a0)+
-		moveq	#pal_screen_y_size,d2
+		MOVEF.W	pal_screen_y_size,d2
 		move.l	d2,(a0)+
 		move.l	#SA_Depth,(a0)+
-		moveq	#pal_screen_depth,d2
+		MOVEF.W	pal_screen_depth,d2
 		move.l	d2,(a0)+
 		move.l	#SA_DisplayID,(a0)+
 		IFEQ requires_multiscan_monitor
@@ -869,7 +869,7 @@ init_pal_screen_rgb32_colors
 			move.w	#pal_screen_colors_number,(a0)+
 			moveq	#0,d0
 			move.w	d0,(a0)+ ; start with COLOR00
-			lea	pf1_rgb8_color_table(pc),a1
+			lea	pf1_color_table(pc),a1
 			moveq	#0,d1
 			move.b	BYTE_SIZE(a1),d1 ; 00R8
 			lsl.w	#8,d1	; R800
@@ -922,16 +922,16 @@ init_video_control_tags
 init_invisible_window_tags
 		lea	invisible_window_tags(pc),a0
 		move.l	#WA_Left,(a0)+
-		moveq	#invisible_window_left,d2
+		MOVEF.W	invisible_window_left,d2
 		move.l	d2,(a0)+
 		move.l	#WA_Top,(a0)+
-		moveq	#invisible_window_top,d2
+		MOVEF.W	invisible_window_top,d2
 		move.l	d2,(a0)+
 		move.l	#WA_Width,(a0)+
-		moveq	#invisible_window_x_size,d2
+		MOVEF.W	invisible_window_x_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_Height,(a0)+
-		moveq	#invisible_window_y_size,d2
+		MOVEF.W	invisible_window_y_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_DetailPen,(a0)+
 		moveq	#0,d0
@@ -946,16 +946,16 @@ init_invisible_window_tags
 		move.l	#WA_CustomScreen,(a0)+
 		move.l	d0,(a0)+	; will be initialized later
 		move.l	#WA_MinWidth,(a0)+
-		moveq	#invisible_window_x_size,d2
+		MOVEF.W	invisible_window_x_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_MinHeight,(a0)+
-		moveq	#invisible_window_y_size,d2
+		MOVEF.W	invisible_window_y_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_MaxWidth,(a0)+
-		moveq	#invisible_window_x_size,d2
+		MOVEF.W	invisible_window_x_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_MaxHeight,(a0)+
-		moveq	#invisible_window_y_size,d2
+		MOVEF.W	invisible_window_y_size,d2
 		move.l	d2,(a0)+
 		move.l	#WA_AutoAdjust,(a0)+
 		moveq	#BOOL_TRUE,d2
@@ -989,7 +989,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-1
 			move.l	#extra_pf1_x_size,(a0)+
 			move.l	#extra_pf1_y_size,(a0)+
-			moveq	#extra_pf1_depth,d0
+			MOVEF.W	extra_pf1_depth,d0
 			IFEQ pf_extra_number-1
 				move.l	d0,(a0)
 			ELSE
@@ -999,7 +999,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-2
 			move.l	#extra_pf2_x_size,(a0)+
 			move.l	#extra_pf2_y_size,(a0)+
-			moveq	#extra_pf2_depth,d0
+			MOVEF.W	extra_pf2_depth,d0
 			IFEQ pf_extra_number-2
 				move.l	d0,(a0)
 			ELSE
@@ -1009,7 +1009,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-3
 			move.l	#extra_pf3_x_size,(a0)+
 			move.l	#extra_pf3_y_size,(a0)+
-			moveq	#extra_pf3_depth,d0
+			MOVEF.W	extra_pf3_depth,d0
 			IFEQ pf_extra_number-3
 				move.l	d0,(a0)
 			ELSE
@@ -1019,7 +1019,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-4
 			move.l	#extra_pf4_x_size,(a0)+
 			move.l	#extra_pf4_y_size,(a0)+
-			moveq	#extra_pf4_depth,d0
+			MOVEF.W	extra_pf4_depth,d0
 			IFEQ pf_extra_number-4
 				move.l	d0,(a0)
 			ELSE
@@ -1029,7 +1029,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-5
 			move.l	#extra_pf5_x_size,(a0)+
 			move.l	#extra_pf5_y_size,(a0)+
-			moveq	#extra_pf5_depth,d0
+			MOVEF.W	extra_pf5_depth,d0
 			IFEQ pf_extra_number-5
 				move.l	d0,(a0)
 			ELSE
@@ -1039,7 +1039,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-6
 			move.l	#extra_pf6_x_size,(a0)+
 			move.l	#extra_pf6_y_size,(a0)+
-			moveq	#extra_pf6_depth,d0
+			MOVEF.W	extra_pf6_depth,d0
 			IFEQ pf_extra_number-6
 				move.l	d0,(a0)
 			ELSE
@@ -1049,7 +1049,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-7
 			move.l	#extra_pf7_x_size,(a0)+
 			move.l	#extra_pf7_y_size,(a0)+
-			moveq	#extra_pf7_depth,d0
+			MOVEF.W	extra_pf7_depth,d0
 			IFEQ pf_extra_number-7
 				move.l	d0,(a0)
 			ELSE
@@ -1059,7 +1059,7 @@ init_pf_extra_structure
 		IFGE pf_extra_number-8
 			move.l	#extra_pf8_x_size,(a0)+
 			move.l	#extra_pf8_y_size,(a0)+
-			moveq	#extra_pf8_depth,d0
+			MOVEF.W	extra_pf8_depth,d0
 			IFEQ pf_extra_number-8
 				move.l	d0,(a0)
 			ELSE
@@ -1077,86 +1077,86 @@ init_pf_extra_structure
 spr_init_structure
 		IFNE spr_x_size1
 			lea	sprite_attributes1(pc),a0
-			moveq	#spr0_x_size1,d0
+			MOVEF.W	spr0_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr0_y_size1,(a0)+
-			moveq	#spr_depth,d1
+			MOVEF.W	spr_depth,d1
 			move.l	d1,(a0)+
 
-			moveq	#spr1_x_size1,d0
+			MOVEF.W	spr1_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr1_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr2_x_size1,d0
+			MOVEF.W	spr2_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr2_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr3_x_size1,d0
+			MOVEF.W	spr3_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr3_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr4_x_size1,d0
+			MOVEF.W	spr4_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr4_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr5_x_size1,d0
+			MOVEF.W	spr5_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr5_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr6_x_size1,d0
+			MOVEF.W	spr6_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr6_y_size1,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr7_x_size1,d0
+			MOVEF.W	spr7_x_size1,d0
 			move.l	d0,(a0)+
 			move.l	#spr7_y_size1,(a0)+
 			move.l	d1,(a0)
 		ENDC
 		IFNE spr_x_size2
 			lea	sprite_attributes2(pc),a0
-			moveq	#spr0_x_size2,d0
+			MOVEF.W	spr0_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr0_y_size2,(a0)+
-			moveq	#spr_depth,d1
+			MOVEF.W	spr_depth,d1
 			move.l	d1,(a0)+
 
-			moveq	#spr1_x_size2,d0
+			MOVEF.W	spr1_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr1_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr2_x_size2,d0
+			MOVEF.W	spr2_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr2_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr3_x_size2,d0
+			MOVEF.W	spr3_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr3_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr4_x_size2,d0
+			MOVEF.W	spr4_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr4_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr5_x_size2,d0
+			MOVEF.W	spr5_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr5_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr6_x_size2,d0
+			MOVEF.W	spr6_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr6_y_size2,(a0)+
 			move.l	d1,(a0)+
 
-			moveq	#spr7_x_size2,d0
+			MOVEF.W	spr7_x_size2,d0
 			move.l	d0,(a0)+
 			move.l	#spr7_y_size2,(a0)+
 			move.l	d1,(a0)
@@ -1774,7 +1774,7 @@ alloc_cl2_memory3_ok
 alloc_pf1_memory1
 		MOVEF.L	pf1_x_size1,d0
 		MOVEF.L	pf1_y_size1,d1
-		moveq	#pf1_depth1,d2
+		MOVEF.W	pf1_depth1,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf1_bitmap1(a3)
 		bne.s	alloc_pf1_memory1_ok
@@ -1798,7 +1798,7 @@ check_pf1_memory1
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf1_memory1_fail
-		moveq	#pf1_depth1-1,d1
+		MOVEF.W	pf1_depth1-1,d1
 		beq.s	check_pf1_memory1_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf1_memory1_ok
@@ -1820,7 +1820,7 @@ check_pf1_memory1_ok
 alloc_pf1_memory2
 		MOVEF.L	pf1_x_size2,d0
 		MOVEF.L	pf1_y_size2,d1
-		moveq	#pf1_depth2,d2
+		MOVEF.W	pf1_depth2,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf1_bitmap2(a3)
 		bne.s	alloc_pf1_memory2_ok
@@ -1844,7 +1844,7 @@ check_pf1_memory2
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf1_memory2_fail
-		moveq	#pf1_depth2-1,d1
+		MOVEF.W	pf1_depth2-1,d1
 		beq.s	check_pf1_memory2_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf1_memory2_ok
@@ -1866,7 +1866,7 @@ check_pf1_memory2_ok
 alloc_pf1_memory3
 		MOVEF.L	pf1_x_size3,d0
 		MOVEF.L	pf1_y_size3,d1
-		moveq	#pf1_depth3,d2
+		MOVEF.W	pf1_depth3,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf1_bitmap3(a3)
 		bne.s	alloc_pf1_memory3_ok
@@ -1890,7 +1890,7 @@ check_pf1_memory3
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf1_memory3_fail
-		moveq	#pf1_depth3-1,d1
+		MOVEF.W	pf1_depth3-1,d1
 		beq.s	check_pf1_memory3_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf1_memory3_ok
@@ -1914,7 +1914,7 @@ check_pf1_memory3_ok
 alloc_pf2_memory1
 		MOVEF.L	pf2_x_size1,d0
 		MOVEF.L	pf2_y_size1,d1
-		moveq	#pf2_depth1,d2
+		MOVEF.W	pf2_depth1,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf2_bitmap1(a3)
 		bne.s	alloc_pf2_memory1_ok
@@ -1938,7 +1938,7 @@ check_pf2_memory1
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf2_memory1_fail
-		moveq	#pf2_depth1-1,d1
+		MOVEF.W	pf2_depth1-1,d1
 		beq.s	check_pf2_memory1_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf2_memory1_ok
@@ -1960,7 +1960,7 @@ check_pf2_memory1_ok
 alloc_pf2_memory2
 		MOVEF.L	pf2_x_size2,d0
 		MOVEF.L	pf2_y_size2,d1
-		moveq	#pf2_depth2,d2
+		MOVEF.W	pf2_depth2,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf2_bitmap2(a3)
 		bne.s	alloc_pf2_memory2_ok
@@ -1984,7 +1984,7 @@ check_pf2_memory2
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf2_memory2_fail
-		moveq	#pf2_depth2-1,d1
+		MOVEF.W	pf2_depth2-1,d1
 		beq.s	check_pf2_memory2_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf2_memory2_ok
@@ -2006,7 +2006,7 @@ check_pf2_memory2_ok
 alloc_pf2_memory3
 		MOVEF.L	pf2_x_size3,d0
 		MOVEF.L	pf2_y_size3,d1
-		moveq	#pf2_depth3,d2
+		MOVEF.W	pf2_depth3,d2
 		bsr	do_alloc_bitmap_memory
 		move.l	d0,pf2_bitmap3(a3)
 		bne.s	alloc_pf2_memory3_ok
@@ -2030,7 +2030,7 @@ check_pf2_memory3
 		CALLGRAF GetBitmapAttr
 		btst	#BMB_DISPLAYABLE,d0
 		beq.s	check_pf2_memory3_fail
-		moveq	#pf2_depth3-1,d1
+		MOVEF.W	pf2_depth3-1,d1
 		beq.s	check_pf2_memory3_ok
 		btst	#BMB_INTERLEAVED,d0
 		bne.s	check_pf2_memory3_ok
@@ -2055,7 +2055,7 @@ alloc_pf_extra_memory
 		lea	pf_extra_bitmap1(a3),a2
 		lea	extra_pf1(a3),a4
 		lea	pf_extra_attributes(pc),a5
-		moveq	#pf_extra_number-1,d7
+		MOVEF.W	pf_extra_number-1,d7
 alloc_pf_extra_memory_loop
 		move.l	(a5)+,d0	; width
 		move.l	(a5)+,d1	; height
@@ -2082,7 +2082,7 @@ alloc_pf_extra_memory_skip
 check_pf_extra_memory
 		lea	pf_extra_bitmap1(a3),a2
 		lea	pf_extra_attributes(pc),a4
-		moveq	#pf_extra_number-1,d7
+		MOVEF.W	pf_extra_number-1,d7
 check_pf_extra_memory_loop
 		move.l	(a2)+,a0	; bitmap structure
 		moveq	#BMA_FLAGS,d1
@@ -2116,7 +2116,7 @@ alloc_sprite_memory1
 		lea	spr0_bitmap1(a3),a2
 		lea	spr0_construction(a3),a4
 		lea	sprite_attributes1(pc),a5
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 alloc_sprite_memory1_loop
 		move.l	(a5)+,d0	; width
 		move.l	(a5)+,d1	; height
@@ -2142,7 +2142,7 @@ alloc_sprite_memory1_skip
 		CNOP 0,4
 check_sprite_memory1
 		lea	spr0_bitmap1(a3),a2
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 check_sprite_memory1_loop
 		move.l	(a2)+,a0	; bitmap structure
 		moveq	#BMA_FLAGS,d1
@@ -2173,7 +2173,7 @@ alloc_sprite_memory2
 		lea	spr0_bitmap2(a3),a2
 		lea	spr0_display(a3),a4
 		lea	sprite_attributes2(pc),a5
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 alloc_sprite_memory2_loop
 		move.l	(a5)+,d0	; width
 		move.l	(a5)+,d1	; height
@@ -2199,7 +2199,7 @@ alloc_sprite_memory2_skip
 		CNOP 0,4
 check_sprite_memory2
 		lea	spr0_bitmap2(a3),a2
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 check_sprite_memory2_loop
 		move.l	(a2)+,a0	; bitmap structure
 		moveq	#BMA_FLAGS,d1
@@ -2339,7 +2339,7 @@ alloc_vectors_base_memory_ok
 ; d0.l	Return code/error code
 		CNOP 0,4
 alloc_pointer_data
-		moveq	#pointer_data_size,d0
+		MOVEF.W	pointer_data_size,d0
 		bsr	do_alloc_chip_memory
 		move.l	d0,mouse_pointer(a3)
 		bne.s	alloc_pointer_data_ok
@@ -2488,7 +2488,7 @@ rgb32_screen_fader_out
 			MOVEF.W	sf_rgb32_colors_number*3,d6 ; RGB counter
 			move.l	sf_screen_color_cache(a3),a0 ; source colors
 			addq.w  #LONGWORD_SIZE,a0	; skip header 
-			move.l	pf1_rgb8_color_table(pc),a1 ; destination COLOR00
+			move.l	pf1_color_table(pc),a1 ; destination COLOR00
 			move.w  #sfo_fader_speed,a4 ; increase/decrease RGB values
 			MOVEF.W sf_rgb32_colors_number-1,d7
 rgb32_screen_fader_out_loop
@@ -2681,10 +2681,10 @@ open_invisible_window_ok
 clear_mouse_pointer
 		move.l	invisible_window(a3),a0
 		move.l	mouse_pointer(a3),a1
-		moveq	#pointer_y_size,d0
-		moveq	#pointer_x_size,d1
-		moveq	#pointer_x_offset,d2
-		moveq	#pointer_y_offset,d3
+		MOVEF.W	pointer_y_size,d0
+		MOVEF.W	pointer_x_size,d1
+		MOVEF.W	pointer_x_offset,d2
+		MOVEF.W	pointer_y_offset,d3
 		CALLINT SetPointer
 		rts
 
@@ -2982,7 +2982,7 @@ turn_off_drive_motors
 start_own_display
 	bsr	wait_vbi
 	bsr	wait_vbi
-	moveq	#copcon_bits,d0
+	MOVEF.W	copcon_bits,d0
 	move.w	d0,COPCON-DMACONR(a6)
 	IFNE cl2_size3
 		IFD START_SECOND_COPPERLIST
@@ -3541,7 +3541,7 @@ free_pointer_data_quit
 		CNOP 0,4
 free_pointer_data_skip
 		move.l	d0,a1
-		moveq	#pointer_data_size,d0
+		MOVEF.W	pointer_data_size,d0
 		CALLEXEC FreeMem
 		bra.s	free_pointer_data_quit
 
@@ -3642,7 +3642,7 @@ free_audio_memory_skip
 free_sprite_memory2
 		lea	spr0_bitmap2(a3),a2
 		lea	sprite_attributes2(pc),a4
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 free_sprite_memory2_loop
 		move.l	(a2)+,d0
 		bne.s	free_sprite_memory2_skip
@@ -3662,7 +3662,7 @@ free_sprite_memory2_skip
 		CNOP 0,4
 free_sprite_memory1
 		lea	spr0_bitmap1(a3),a2
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 free_sprite_memory1_loop
 		move.l	(a2)+,d0
 		bne.s	free_sprite_memory1_skip
@@ -3683,7 +3683,7 @@ free_sprite_memory1_skip
 		CNOP 0,4
 free_pf_extra_memory
 		lea	pf_extra_bitmap1(a3),a2
-		moveq	#pf_extra_number-1,d7
+		MOVEF.W	pf_extra_number-1,d7
 free_pf_extra_memory_loop
 		move.l	(a2)+,d0
 		bne.s	free_pf_extra_memory_skip

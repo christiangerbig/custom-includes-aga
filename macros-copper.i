@@ -243,7 +243,7 @@ COP_INIT_BITPLANE_POINTERS	MACRO
 	CNOP 0,4
 \1_init_plane_pointers
 	move.w	#BPL1PTH,d0
-	moveq	#(pf_depth*2)-1,d7
+	MOVEF.W	(pf_depth*2)-1,d7
 \1_init_plane_pointers_loop
 	move.w	d0,(a0)			; BPLxPTH/L
 	addq.w	#WORD_SIZE,d0		; next register
@@ -361,7 +361,7 @@ COP_INIT_SPRITE_POINTERS	MACRO
 	CNOP 0,4
 \1_init_sprite_pointers
 	move.w	#SPR0PTH,d0
-	moveq	#(spr_number*2)-1,d7
+	MOVEF.W	(spr_number*2)-1,d7
 \1_init_sprite_pointers_loop
 	move.w	d0,(a0)			; SPRxPTH/L
 	addq.w	#WORD_SIZE,d0		; next register
@@ -658,7 +658,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 				move.l	d2,(a0)+ ; BPL1DAT
 			ENDC
 		ENDC
-		moveq	#(\4/8)-1,d6	; number of columns
+		MOVEF.W	(\4/8)-1,d6	; number of columns
 \1_init_bplcon4_chunky_loop2
 		move.l	d1,(a0)+	; BPLCON4
 		dbf	d6,\1_init_bplcon4_chunky_loop2
@@ -718,7 +718,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 				move.l	d2,(a0)+ ; BPL1DAT
 			ENDC
 		ENDC
-		moveq	#(\4/8)-1,d6	; number of columns
+		MOVEF.W	(\4/8)-1,d6	; number of columns
 \1_init_bplcon4_chunky_loop2
 		move.l	d4,(a0)+	; BPLCON4
 		dbf	d6,\1_init_bplcon4_chunky_loop2
@@ -770,7 +770,7 @@ COP_INIT_BPLCON1_CHUNKY	MACRO
 	MOVEF.W \5-1,d7			; number of lines
 \1_init_bplcon1_chunky_loop1
 	move.l	d0,(a0)+		; CWAIT
-	moveq	#(\4/8)-1,d6		; number of columns
+	MOVEF.W	(\4/8)-1,d6		; number of columns
 \1_init_bplcon1_chunky_loop2
 	move.l	d1,(a0)+		; BPLCON1
 	dbf	d6,\1_init_bplcon1_chunky_loop2
@@ -1507,7 +1507,7 @@ CLEAR_COLOR00_SCREEN		MACRO
 		MOVEF.L	\2_\4_size*16,d2
 		move.l	\2_\3(a3),a0
 		ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_COLOR00_high+WORD_SIZE,a0
-		moveq	#(\1_clear_y_size/WORD_BITS)-1,d7
+		MOVEF.W	(\1_clear_y_size/WORD_BITS)-1,d7
 \1_\2_clear_copperlist_loop
 		move.w	d0,(a0)		; COLOR00 high
 		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; COLOR00 low
@@ -1550,7 +1550,7 @@ CLEAR_COLOR00_SCREEN		MACRO
 		MOVEF.L \2_\4_size*32,d2
 		move.l	\2_\3(a3),a0
 		ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_COLOR00_high+WORD_SIZE,a0
-		moveq	#(\1_clear_y_size/32)-1,d7
+		MOVEF.W	(\1_clear_y_size/32)-1,d7
 \1_\2_clear_copperlist_loop
 		move.w	d0,(a0)		; COLOR00 high
 		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; COLOR00 low
@@ -1666,7 +1666,7 @@ CLEAR_BPLCON4_CHUNKY		MACRO
 		move.w	#-2,BLTADAT-DMACONR(a6) ; source 2nd word CWAIT
 	ELSE
 		IFEQ bplcon4_bits
-			moveq	#bplcon4_bits,d0
+			MOVEF.W	bplcon4_bits,d0
 			move.w	d0,BLTADAT-DMACONR(a6)
 		ELSE
 			move.w	#bplcon4_bits,BLTADAT-DMACONR(a6)
@@ -1717,7 +1717,7 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 				MOVEF.L	\2_\4_size*16,d1
 				move.l	\2_\3(a3),a0
 				ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
-				moveq	#(\2_display_y_size/WORD_BITS)-1,d7
+				MOVEF.W	(\2_display_y_size/WORD_BITS)-1,d7
 \1_\2_restore_copperlist_loop
 				move.w	d0,(a0)	; restore CWAIT 2nd word
 				move.w	d0,\2_\4_size*1(a0)
@@ -1744,7 +1744,7 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 				MOVEF.L	\2_\4_size*32,d1
 				move.l	\2_\3(a3),a0
 				ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
-				moveq	#(\2_display_y_size/32)-1,d7
+				MOVEF.W	(\2_display_y_size/32)-1,d7
 \1_\2_restore_copperlist_loop
 				move.w	d0,(a0)	; restore 2nd word CWAIT
 				move.w	d0,\2_\4_size*1(a0)
@@ -1865,7 +1865,7 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 		ADDQ.W	\8*BYTE_SIZE,a5 ; offset table start
 	ENDC
 	IFC "45","\9"
-		moveq	#(\2_display_width-1)-1,d7 ; number of columns
+		MOVEF.W	(\2_display_width-1)-1,d7 ; number of columns
 	ELSE
 		moveq	#\2_display_width-1,d7 ; number of columns
 	ENDC
@@ -1959,7 +1959,7 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 		ADDQ.W	\8,a5		; offset table start
 	ENDC
 	IFC "45","\9"
-		moveq	#(\2_display_width-1)-1,d7 ; number of columns
+		MOVEF.W	(\2_display_width-1)-1,d7 ; number of columns
 	ELSE
 		moveq	#\2_display_width-1,d7 ; number of columns
 	ENDC

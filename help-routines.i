@@ -229,7 +229,7 @@ cpu_init_low_colors_loop
 ; a5.l	Offset next RGB8 value
 ; Result
 		CNOP 0,4
-init_color_gradient_rgb8_loop
+init_color_gradient_loop
 		move.l	d0,(a0)		; RGB8
 		add.l	a5,a0		; next entry
 		moveq	#0,d1
@@ -248,59 +248,59 @@ init_color_gradient_rgb8_loop
 		cmp.l	d3,d0
 		bgt	decrease_red_rgb8
 		blt	increase_red_rgb8
-init_color_gradient_rgb8_skip1
+init_color_gradient_skip1
 		cmp.l	d4,d1
 		bgt	decrease_green_rgb8
 		blt	increase_green_rgb8
-init_color_gradient_rgb8_skip2
+init_color_gradient_skip2
 		cmp.w	d5,d2
 		bgt	decrease_blue_rgb8
 		blt	increase_blue_rgb8
-init_color_gradient_rgb8_skip3
+init_color_gradient_skip3
 		move.w	d1,d0		; G8
 		move.b	d2,d0		; B8
-		dbf	d7,init_color_gradient_rgb8_loop
+		dbf	d7,init_color_gradient_loop
 		rts
 		CNOP 0,4
 decrease_red_rgb8
 		sub.l	a1,d0
 		cmp.l	d3,d0
-		bgt	init_color_gradient_rgb8_skip1
+		bgt	init_color_gradient_skip1
 		move.l	d3,d0
-		bra	init_color_gradient_rgb8_skip1
+		bra	init_color_gradient_skip1
 		CNOP 0,4
 increase_red_rgb8
 		add.l	a1,d0
 		cmp.l	d3,d0
-		blt	init_color_gradient_rgb8_skip1
+		blt	init_color_gradient_skip1
 		move.l	d3,d0
-		bra	init_color_gradient_rgb8_skip1
+		bra	init_color_gradient_skip1
 		CNOP 0,4
 decrease_green_rgb8
 		sub.l	a2,d1
 		cmp.l	d4,d1
-		bgt	init_color_gradient_rgb8_skip2
+		bgt	init_color_gradient_skip2
 		move.l	d4,d1
-		bra	init_color_gradient_rgb8_skip2
+		bra	init_color_gradient_skip2
 		CNOP 0,4
 increase_green_rgb8
 		add.l	a2,d1							;Grünanteil erhöhen
 		cmp.l	d4,d1							;Ist-Grünwert < Soll-Grünwert ?
-		blt	init_color_gradient_rgb8_skip2
+		blt	init_color_gradient_skip2
 		move.l	d4,d1
-		bra	init_color_gradient_rgb8_skip2
+		bra	init_color_gradient_skip2
 		CNOP 0,4
 decrease_blue_rgb8
 		sub.w	a4,d2
 		cmp.w	d5,d2
-		bgt	init_color_gradient_rgb8_skip3
+		bgt	init_color_gradient_skip3
 		move.w	d5,d2
-		bra	init_color_gradient_rgb8_skip3
+		bra	init_color_gradient_skip3
 		CNOP 0,4
 increase_blue_rgb8
 		add.w	a4,d2
 		cmp.w	d5,d2
-		blt	init_color_gradient_rgb8_skip3
+		blt	init_color_gradient_skip3
 		move.w	d5,d2
-		bra	init_color_gradient_rgb8_skip3
+		bra	init_color_gradient_skip3
 	ENDC

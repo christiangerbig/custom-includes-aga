@@ -336,25 +336,25 @@ pt_GetNewNote
 	move.w	d5,pt_DMACONtemp(a3)	; clear DMA bits
 	lea	pt_audchan1temp(pc),a2
 	IFEQ pt_metronome_enabled
-		moveq	#pt_metrochan1,d2
+		MOVEF.W	pt_metrochan1,d2
 	ENDC
 	bsr.s	pt_Plv2
 	lea	pt_audchan2temp(pc),a2
 	ADDF.W	ac_SIZEOF,a6		; next audio channel
 	IFEQ pt_metronome_enabled
-		moveq	#pt_metrochan2,d2
+		MOVEF.W	pt_metrochan2,d2
 	ENDC
 	bsr.s	pt_Plv2
 	lea	pt_audchan3temp(pc),a2
 	ADDF.W	ac_SIZEOF,a6
 	IFEQ pt_metronome_enabled
-		moveq	#pt_metrochan3,d2
+		MOVEF.W	pt_metrochan3,d2
 	ENDC
 	bsr.s	pt_Plv2
 	lea	pt_audchan4temp(pc),a2
 	ADDF.W	ac_SIZEOF,a6
 	IFEQ pt_metronome_enabled
-		moveq	#pt_metrochan4,d2
+		MOVEF.W	pt_metrochan4,d2
 	ENDC
 	bsr.s	pt_Plv2
 	bra	pt_SetDMA
@@ -532,7 +532,7 @@ pt_TreNoC
 	bne.s	pt_sdmaskp
 	move.l	audio_data(a3),d2	; dummy audio data
 	move.l	d2,n_loopstart(a2)
-	moveq	#pt_oneshotlen,d3
+	MOVEF.W	pt_oneshotlen,d3
 	move.w	d3,n_replen(a2)
 pt_sdmaskp
 	IFEQ pt_track_notes_played_enabled
@@ -613,7 +613,7 @@ pt_ClearTonePorta
 	CNOP 0,4
 pt_CheckMoreEffects
 	IFNE pt_usedfx&(pt_cmdbitnotused|pt_cmdbitsetsampleoffset|pt_cmdbitposjump|pt_cmdbitsetvolume|pt_cmdbitpattbreak|pt_cmdbitextended|pt_cmdbitsetspeed)
-		moveq	#pt_cmdmask,d0
+		MOVEF.W	pt_cmdmask,d0
 		and.b	n_cmd(a2),d0
 		cmp.b	#pt_cmdnotused,d0
 
@@ -1021,7 +1021,7 @@ pt_PortamentoUp
 	ENDC
 	cmp.w	#pt_portminper,d2
 	bpl.s	pt_PortaUpSkip
-	moveq	#pt_portminper,d2
+	MOVEF.W	pt_portminper,d2
 pt_PortaUpSkip
 	move.w	d2,ac_per(a6)		; AUDxPER
 	move.w	d2,n_period(a2)
@@ -1156,7 +1156,7 @@ pt_Vibrato2
 	lea	pt_VibTreSineTable(pc),a1
 	move.b	n_vibratopos(a2),d0
 	lsr.b	#2,d0
-	moveq	#pt_wavetypemask,d2
+	MOVEF.W	pt_wavetypemask,d2
 	and.w	#$001f,d0		; remove position overflow
 	and.b	n_wavecontrol(a2),d2	; vibrato waveform type
 	beq.s	pt_VibSine
@@ -1296,11 +1296,11 @@ pt_TremoloNeg
 	sub.w	d2,d0			; volume - volume amplitude
 pt_Tremolo3
 	bpl.s	pt_TremoloSkip
-	moveq	#pt_minvol,d0
+	MOVEF.W	pt_minvol,d0
 pt_TremoloSkip
 	cmp.w	#pt_maxvol,d0
 	bls.s	pt_TremoloOk
-	moveq	#pt_maxvol,d0
+	MOVEF.W	pt_maxvol,d0
 pt_TremoloOk
 	IFEQ pt_music_fader_enabled
 		move.w	pt_master_volume(a3),d2
@@ -1344,7 +1344,7 @@ pt_VolSlideUp
 	add.b	d0,d2			; volume + upspeed
 	cmp.b	#pt_maxvol,d2
 	bls.s	pt_VsuSkip
-	moveq	#pt_maxvol,d2
+	MOVEF.W	pt_maxvol,d2
 pt_VsuSkip
 	move.b	d2,n_volume(a2)
 	IFEQ pt_track_volumes_enabled
@@ -1361,7 +1361,7 @@ pt_VolSlideDown
 	move.b	n_volume(a2),d2	;Get volume
 	sub.b	d0,d2			; volume - downspeed
 	bpl.s	pt_VsdSkip
-	moveq	#pt_minvol,d2
+	MOVEF.W	pt_minvol,d2
 pt_VsdSkip
 	move.b	d2,n_volume(a2)
 	IFEQ pt_track_volumes_enabled
@@ -1424,7 +1424,7 @@ pt_SetVolume
 	move.b	n_cmdlo(a2),d0		; command data: xx-volume
 	cmp.b	#pt_maxvol,d0
 	bls.s	pt_MaxVolOk
-	moveq	#pt_maxvol,d0
+	MOVEF.W	pt_maxvol,d0
 pt_MaxVolOk
 	move.b	d0,n_volume(a2)
 	rts

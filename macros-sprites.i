@@ -109,7 +109,7 @@ spr_init_pointers_table
 	IFNE spr_x_size1
 		lea	spr0_construction(a3),a0
 		lea	spr_pointers_construction(pc),a1
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 spr_init_pointers_table_loop1
 		move.l	(a0)+,a2
 		move.l	(a2),(a1)+	; sprite structure
@@ -118,7 +118,7 @@ spr_init_pointers_table_loop1
 	IFNE spr_x_size2
 		lea	spr0_display(a3),a0
 		lea	spr_pointers_display(pc),a1
-		moveq	#spr_number-1,d7
+		MOVEF.W	spr_number-1,d7
 spr_init_pointers_table_loop2
 		move.l	(a0)+,a2
 		move.l	(a2),(a1)+	; sprite structure

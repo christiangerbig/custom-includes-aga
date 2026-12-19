@@ -1510,9 +1510,9 @@ INIT_CHARS_X_POSITIONS	MACRO
 		ENDC
 	ENDC
 	IFC "","\4"
-		moveq	#(\1_text_chars_number)-1,d7
+		MOVEF.W	(\1_text_chars_number)-1,d7
 	ELSE
-		moveq	#(\1_\4)-1,d7	; number of chracters
+		MOVEF.W	(\1_\4)-1,d7	; number of chracters
 	ENDC
 \1_init_chars_x_positions_loop
 	IFNC "BACKWARDS","\3"
@@ -1546,9 +1546,9 @@ INIT_CHARS_Y_POSITIONS		MACRO
 	moveq	#\1_text_char_y_size,d1 ; next chracter image
 	lea	\1_chars_y_positions(pc),a0
 	IFC "","\2"
-		moveq	#(\1_text_chars_number)-1,d7
+		MOVEF.W	(\1_text_chars_number)-1,d7
 	ELSE
-		moveq	#(\1_\2)-1,d7	; number of characters
+		MOVEF.W	(\1_\2)-1,d7	; number of characters
 	ENDC
 \1_init_chars_y_positions_loop
 	move.w	d0,(a0)+		; store y
@@ -1592,7 +1592,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; \4 STRING:	["BACKWARDS"] (optional)
 ; \5 STRING:	Step to next ASCII code (optional)
 ; Global reference
-; _text_table_start
+; _table_start
 ; _text
 ; _text_end
 ; _ascii
@@ -1614,7 +1614,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 
 	CNOP 0,4
 \1_get_new_char_image
-	move.w	\1_text_table_start(a3),d1
+	move.w	\1_table_start(a3),d1
 	IFC "BACKWARDS","\4"
 		bpl.s	\1_get_new_char_image_skip1
 		move.w	#\1_text_end-\1_text-1,d1 ; restart text
@@ -1674,10 +1674,10 @@ GET_NEW_CHAR_IMAGE		MACRO
 
 	moveq	#\1_ascii_end-\1_ascii-1,d0
 	IFLT \1_origin_char_x_size-32
-		move.w	d1,\1_text_table_start(a3)
+		move.w	d1,\1_table_start(a3)
 	ELSE
 		IFNE \1_text_char_x_size-16
-			move.w	d1,\1_text_table_start(a3)
+			move.w	d1,\1_table_start(a3)
 		ENDC
 	ENDC
 	sub.w	d6,d0			; number of characters - loop counter
@@ -1700,7 +1700,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 					add.w	#\5,d1 ; next character
 				ENDC
 				addq.l	#WORD_SIZE,d0 ; 2nd part of character image
-				move.w	d1,\1_text_table_start(a3)
+				move.w	d1,\1_table_start(a3)
 \1_get_new_char_image_skip3
 			ENDC
 		ENDC
@@ -1719,7 +1719,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 				ELSE
 					add.w	#\5,d1 ; next character
 				ENDC
-				move.w	d1,\1_text_table_start(a3)
+				move.w	d1,\1_table_start(a3)
 				moveq	#0,d3 ; reset words counter
 \1_get_new_char_image_skip4
 				move.w	d3,\1_char_words_counter(a3)
@@ -1738,7 +1738,7 @@ GET_NEW_CHAR_IMAGE		MACRO
 			ENDC
 			IFGE \1_origin_char_x_size-32
 				IFEQ \1_text_char_x_size-16
-					move.w	d1,\1_text_table_start(a3)
+					move.w	d1,\1_table_start(a3)
 				ENDC
 			ENDC
 		bra.s	\1_get_new_char_image_skip2
@@ -2257,21 +2257,21 @@ INIT_COLOR_GRADIENTS_RGB8	MACRO
 	ENDC
 	move.w	#(\8)*LONGWORD_SIZE,a5	; offset
 	moveq	#\2-1,d7		; number of lines
-init_color_gradients_rgb8_loop1\@
+init_color_gradients_loop1\@
 	moveq	#\3-1,d5		; number of sections
-init_color_gradients_rgb8_loop2\@
+init_color_gradients_loop2\@
 	move.l	(a0),d0			; RGB8 start
 	move.l	(\1)*LONGWORD_SIZE(a0),d6 ; RGB8 end
 	tst.w	d5			; last loop in section ?
-	bne.s	init_color_gradients_rgb8_skip\@
+	bne.s	init_color_gradients_skip\@
 	move.l	-((\1)*LONGWORD_SIZE*(\3-1))(a0),d6 ; RGB8 end = 1st value in section 1
-init_color_gradients_rgb8_skip\@
+init_color_gradients_skip\@
 	movem.l d5/d7,-(a7)
 	MOVEF.L	\1-1,d7			; number of colours
 	bsr	init_color_gradient_RGB8_loop
 	movem.l	(a7)+,d5/d7
-	dbf	d5,init_color_gradients_rgb8_loop2\@
-	dbf	d7,init_color_gradients_rgb8_loop1\@
+	dbf	d5,init_color_gradients_loop2\@
+	dbf	d7,init_color_gradients_loop1\@
 	ENDM
 
 
@@ -2318,7 +2318,7 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 		move.w	#(\4_plane_width*\4_depth)-\1_image_plane_width,a6
 	ENDC
 	IFC "","\4"
-		moveq	#pf1_depth3-1,d7
+		MOVEF.W	pf1_depth3-1,d7
 	ELSE
 		moveq	#\4_depth-1,d7
 	ENDC
@@ -2337,7 +2337,7 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 	ENDC
 	MOVEF.W	\1_image_y_size-1,d6
 \1_copy_image_data_loop1
-	moveq	#(\1_image_x_size/WORD_BITS)-1,d5
+	MOVEF.W	(\1_image_x_size/WORD_BITS)-1,d5
 \1_copy_image_data_loop2
 	move.w	(a0)+,(a2)+
 	dbf	d5,\1_copy_image_data_loop2
@@ -2372,7 +2372,7 @@ INIT_DISPLAY_PATTERN		MACRO
 	moveq	#1,d3			; 1st colour number
 	move.l	pf1_display(a3),a0
 	move.l	(a0),a0
-	moveq	#(cl2_display_width)-1,d7 ; number of columns
+	MOVEF.W	(cl2_display_width)-1,d7 ; number of columns
 \1_init_display_pattern_loop1
 	moveq	#\2-1,d6		; column width
 \1_init_display_pattern_loop2
@@ -2683,14 +2683,14 @@ RGB8_COLOR_FADER		MACRO
 	ENDC
 
 	CNOP 0,4
-\1_rgb8_fader
+\1_fader
 	move.w	d0,a5			; increase/decrease blue
 	swap	d0			
 	clr.w	d0			; R80000
 	move.l	d0,a2			; increase/decrease red
 	lsr.l	#8,d0			; 00G800
 	move.l	d0,a4			; increase/decrease green
-\1_rgb8_fader_loop
+\1_fader_loop
 	move.l	(a0),d0			; RGB8 source
 	moveq	#0,d1
 	move.w	d0,d1			; GgBb
@@ -2706,72 +2706,72 @@ RGB8_COLOR_FADER		MACRO
 	clr.w	d3			; Rr
 	clr.b	d4			; Gg
 	cmp.l	d3,d0
-	bgt.s	\1_rgb8_decrease_red
-	blt.s	\1_rgb8_increase_red
-\1_rgb8_matched_red
+	bgt.s	\1_decrease_red
+	blt.s	\1_increase_red
+\1_matched_red
 	subq.w	#1,d6			; destination red reached
-\1_rgb8_check_green
+\1_check_green
 	cmp.l	d4,d1
-	bgt.s	\1_rgb8_decrease_green
-	blt.s	\1_rgb8_increase_green
-\1_rgb8_matched_green
+	bgt.s	\1_decrease_green
+	blt.s	\1_increase_green
+\1_matched_green
 	subq.w	#1,d6			; destination green reached
-\1_rgb8_check_blue
+\1_check_blue
 	cmp.w	d5,d2
-	bgt.s	\1_rgb8_decrease_blue
-	blt.s	\1_rgb8_increase_blue
-\1_rgb8_matched_blue
+	bgt.s	\1_decrease_blue
+	blt.s	\1_increase_blue
+\1_matched_blue
 	subq.w	#1,d6			; destination blue reached
 \1_merge_rgb8
 	move.l	d0,d3			; updated red
 	move.w	d1,d3			; updated green
 	move.b	d2,d3			; updated blue
 	move.l	d3,(a0)+		; store RGB8
-	dbf	d7,\1_rgb8_fader_loop
+	dbf	d7,\1_fader_loop
 	move.w	d6,d0			; RGB counter
 	rts
 	CNOP 0,4
-\1_rgb8_decrease_red
+\1_decrease_red
 	sub.l	a2,d0			; decrease red
 	cmp.l	d3,d0
-	bgt.s	\1_rgb8_check_green
+	bgt.s	\1_check_green
 	move.l	d3,d0			; destination red
-	bra.s	\1_rgb8_matched_red
+	bra.s	\1_matched_red
 	CNOP 0,4
-\1_rgb8_increase_red
+\1_increase_red
 	add.l	a2,d0			; increase red
 	cmp.l	d3,d0
-	blt.s	\1_rgb8_check_green
+	blt.s	\1_check_green
 	move.l	d3,d0			; destination red
-	bra.s	\1_rgb8_matched_red
+	bra.s	\1_matched_red
 	CNOP 0,4
-\1_rgb8_decrease_green
+\1_decrease_green
 	sub.l	a4,d1			; decrease green
 	cmp.l	d4,d1
-	bgt.s	\1_rgb8_check_blue
+	bgt.s	\1_check_blue
 	move.l	d4,d1			; destination green
-	bra.s	\1_rgb8_matched_green
+	bra.s	\1_matched_green
 	CNOP 0,4
-\1_rgb8_increase_green
+\1_increase_green
 	add.l	a4,d1			; increase green
 	cmp.l	d4,d1
-	blt.s	\1_rgb8_check_blue
+	blt.s	\1_check_blue
 	move.l	d4,d1			; destination green
-	bra.s	\1_rgb8_matched_green
+	bra.s	\1_matched_green
 	CNOP 0,4
-\1_rgb8_decrease_blue
+\1_decrease_blue
 	sub.w	a5,d2			; decrease blue
 	cmp.w	d5,d2
 	bgt.s	\1_merge_rgb8
 	move.w	d5,d2			; destination blue
-	bra.s	\1_rgb8_matched_blue
+	bra.s	\1_matched_blue
 	CNOP 0,4
-\1_rgb8_increase_blue
+\1_increase_blue
 	add.w	a5,d2			; increase blue
 	cmp.w	d5,d2
 	blt.s	\1_merge_rgb8
 	move.w	d5,d2			; destination blue
-	bra.s	\1_rgb8_matched_blue
+	bra.s	\1_matched_blue
 	ENDM
 
 
@@ -2784,11 +2784,11 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 ; \5 STRING:	Offset in copperlist colour low
 ; \6 LONGWORD:	Offset base (optional)
 ; Global reference
-; _rgb8_copy_colors_active
-; _rgb8_colors_number
-; _rgb8_start_color
-; _rgb8_color_table
-; _rgb8_color_table_offset
+; _copy_colors_active
+; _colors_number
+; _start_color
+; _color_table
+; _color_table_offset
 ; Result
 ; no return value
 	IFC "","\1"
@@ -2808,41 +2808,41 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 	ENDC
 
 	CNOP 0,4
-\1_rgb8_copy_color_table
+\1_copy_color_table
 	IFNE \3_size2
 		move.l	a4,-(a7)
 	ENDC
-	tst.w	\1_rgb8_copy_colors_active(a3)
-	bne.s	\1_rgb8_copy_color_table_skip2
+	tst.w	\1_copy_colors_active(a3)
+	bne.s	\1_copy_color_table_skip2
 	move.w	#RB_NIBBLES_MASK,d3
-	IFGT \1_rgb8_colors_number-32
-		MOVEF.W \1_rgb8_start_color<<3,d4 ; counter colour registers per colour bank
+	IFGT \1_colors_number-32
+		MOVEF.W \1_start_color<<3,d4 ; counter colour registers per colour bank
 	ENDC
-	lea	\2_rgb8_color_table+(\1_rgb8_color_table_offset*LONGWORD_SIZE)(pc),a0 ; colours buffer
+	lea	\2_color_table+(\1_color_table_offset*LONGWORD_SIZE)(pc),a0 ; colours buffer
 	move.l	\3_display(a3),a1
 	IFC "","\6"
-		ADDF.W	\4+(\1_rgb8_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
+		ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
 	ELSE
-		ADDF.W	\6+\4+(\1_rgb8_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
+		ADDF.W	\6+\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a1
 	ENDC
 	IFNE \3_size1
 		move.l	\3_construction1(a3),a2
 		IFC "","\6"
-			ADDF.W	\4+(\1_rgb8_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
+			ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a2
 		ELSE
-			ADDF.W	\6+(\1_rgb8_start_color*LONGWORD_SIZE)+\4+WORD_SIZE,a2
+			ADDF.W	\6+(\1_start_color*LONGWORD_SIZE)+\4+WORD_SIZE,a2
 		ENDC
 	ENDC
 	IFNE \3_size2
 		move.l	\3_construction2(a3),a4
 		IFC "","\6"
-			ADDF.W	\4+(\1_rgb8_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
+			ADDF.W	\4+(\1_start_color*LONGWORD_SIZE)+WORD_SIZE,a4
 		ELSE
-			ADDF.W	\6+(\1_rgb8_start_color*LONGWORD_SIZE)+\4+WORD_SIZE,a4
+			ADDF.W	\6+(\1_start_color*LONGWORD_SIZE)+\4+WORD_SIZE,a4
 		ENDC
 	ENDC
-	MOVEF.W	\1_rgb8_colors_number-1,d7
-\1_rgb8_copy_color_table_loop
+	MOVEF.W	\1_colors_number-1,d7
+\1_copy_color_table_loop
 	move.l	(a0)+,d0		; RGB8
 	move.l	d0,d2					
 	RGB8_TO_RGB4_HIGH d0,d1,d3
@@ -2864,9 +2864,9 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 		move.w	d2,\5-\4(a4)	; colour low
 		addq.w	#LONGWORD_SIZE,a4 ; next colour register
 	ENDC
-	IFGT \1_rgb8_colors_number-32
+	IFGT \1_colors_number-32
 		addq.b	#1<<3,d4	; increase colour registers counter
-		bne.s	\1_rgb8_copy_color_table_skip1
+		bne.s	\1_copy_color_table_skip1
 		addq.w	#LONGWORD_SIZE,a1 ; skip CMOVE
 		IFNE \3_size1
 			addq.w	#LONGWORD_SIZE,a2 ; skip CMOVE
@@ -2874,13 +2874,13 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 		IFNE \3_size2
 			addq.w	#LONGWORD_SIZE,a4 ; skip CMOVE
 		ENDC
-\1_rgb8_copy_color_table_skip1
+\1_copy_color_table_skip1
 	ENDC
-	dbf	d7,\1_rgb8_copy_color_table_loop
-	tst.w	\1_rgb8_colors_counter(a3)
-	bne.s	\1_rgb8_copy_color_table_skip2
-	move.w	#FALSE,\1_rgb8_copy_colors_active(a3)
-\1_rgb8_copy_color_table_skip2
+	dbf	d7,\1_copy_color_table_loop
+	tst.w	\1_colors_counter(a3)
+	bne.s	\1_copy_color_table_skip2
+	move.w	#FALSE,\1_copy_colors_active(a3)
+\1_copy_color_table_skip2
 	IFNE \3_size2
 		move.l	(a7)+,a4
 	ENDC

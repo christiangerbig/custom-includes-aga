@@ -122,7 +122,7 @@ alloc_memory
 		move.l	d0,memory(a3)
 		bne.s	alloc_memory_ok
 		lea	error_text1(pc),a0
-		moveq	#error_text1_end-error_text1,d0
+		MOVEF.W	error_text1_end-error_text1,d0
 		bsr	print_text
 		moveq	#RETURN_ERROR,d0
 		rts

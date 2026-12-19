@@ -6,7 +6,7 @@ level_1_handler
 		move.l	#_CIAB,a5
 		lea	_CIAA-_CIAB(a5),a4 ; CIA-A base
 		move.l	#_CUSTOM+DMACONR,a6
-		moveq	#intena_bits&(INTF_TBE|INTF_DSKBLK|INTF_SOFTINT),d0
+		MOVEF.W	intena_bits&(INTF_TBE|INTF_DSKBLK|INTF_SOFTINT),d0
 		and.w	INTREQR-DMACONR(a6),d0
 		IFNE intena_bits&INTF_TBE
 			btst	#INTB_TBE,d0
@@ -50,7 +50,7 @@ level_2_handler
 		moveq	#INTF_PORTS,d0
 		and.w	INTREQR-DMACONR(a6),d0
 		IFNE ciaa_icr_bits&(CIAICRF_TA|CIAICRF_TB|CIAICRB_ALRM|CIAICRB_SP|CIAICRB_FLG)
-			moveq	#ciaa_icr_bits&(~CIAICRF_SETCLR),d1
+			MOVEF.W	ciaa_icr_bits&(~CIAICRF_SETCLR),d1
 			and.b	CIAICR(a4),d1	; any CIA-A interrupts ?
 			bne.s	level_2_handler_skip1
 		ENDC
@@ -118,7 +118,7 @@ level_3_handler
 		move.l	#_CIAB,a5
 		lea	_CIAA-_CIAB(a5),a4 ; CIA-A base
 		move.l	#_CUSTOM+DMACONR,a6
-		moveq	#intena_bits&(INTF_COPER|INTF_VERTB|INTF_BLIT),d0
+		MOVEF.W	intena_bits&(INTF_COPER|INTF_VERTB|INTF_BLIT),d0
 		and.w	INTREQR-DMACONR(a6),d0
 		IFNE intena_bits&INTF_COPER
 			btst	#INTB_COPER,d0
@@ -245,7 +245,7 @@ level_6_handler
 		move.w	INTREQR-DMACONR(a6),d0
 		and.w	#INTF_EXTER,d0
 		IFNE ciab_icr_bits&(CIAICRF_TA|CIAICRF_TB|CIAICRF_ALRM|CIAICRF_SP|CIAICRF_FLG)
-			moveq	#ciab_icr_bits&(~CIAICRF_SETCLR),d1
+			MOVEF.W	ciab_icr_bits&(~CIAICRF_SETCLR),d1
 			and.b	CIAICR(a5),d1 ; any CIA-B interrupts ?
 			bne.s	level_6_handler_skip1
 		ENDC

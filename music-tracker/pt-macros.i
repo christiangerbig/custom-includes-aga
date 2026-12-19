@@ -30,7 +30,7 @@ pt_music_fader
 	beq.s	pt_music_fader_skip2
 	subq.w	#1,d1
 	move.w	d1,pt_master_volume(a3)
-	moveq	#pt_fade_out_delay,d0
+	MOVEF.W	pt_fade_out_delay,d0
 pt_music_fader_skip1
 	move.w	d0,pt_fade_out_counter(a3)
 pt_music_fader_quit
@@ -101,14 +101,14 @@ PT_INIT_TIMERS			MACRO
 		move.b	d0,CIATALO(a5)
 		lsr.w	#BYTE_SHIFT_BITS,d0
 		move.b	d0,CIATAHI(a5)
-		moveq	#ciab_cra_bits,d0
+		MOVEF.W	ciab_cra_bits,d0
 		move.b	d0,CIACRA(a5)
 	ENDC
-	moveq	#ciab_tb_time&BYTE_MASK,d0 ; DMA wait delay
+	MOVEF.W	ciab_tb_time&BYTE_MASK,d0 ; DMA wait delay
 	move.b	d0,CIATBLO(a5)
-	moveq	#ciab_tb_time>>8,d0
+	MOVEF.W	ciab_tb_time>>8,d0
 	move.b	d0,CIATBHI(a5)
-	moveq	#ciab_crb_bits,d0
+	MOVEF.W	ciab_crb_bits,d0
 	move.b	d0,CIACRB(a5)
 	ENDM
 
@@ -202,15 +202,15 @@ pt_InitSkip
 		MULUF.W	pt_pattsize/8,d1,d0 ; end of last pattern
 	ENDC
 	moveq	#0,d2
-	moveq	#pt_oneshotlen,d3	; length in words
+	MOVEF.W	pt_oneshotlen,d3	; length in words
 	IFNE pt_split_module_enabled
 		lea	pt_sd_patterndata-pt_sd_id(a1,d1.w*8),a2 ; 1st sample data in module
 	ELSE
 		move.l	pt_Samples(a3),a2
 	ENDC
 	lea	pt_SampleStarts(pc),a1
-	moveq	#pt_sampleinfo_size,d1
-	moveq	#pt_samplesnum-1,d7
+	MOVEF.W	pt_sampleinfo_size,d1
+	MOVEF.W	pt_samplesnum-1,d7
 pt_InitLoop2
 	move.l	a2,(a1)+		; sample data
 	move.w	pt_si_samplelength(a0),d0
@@ -237,7 +237,7 @@ pt_InitFtuPeriodTablePointers
 	moveq	#pt_PeriodTableEnd-pt_PeriodTable,d0 ; period table length in bytes
 	lea	pt_PeriodTable(pc),a0
 	lea	pt_FtuPeriodTablePointers(pc),a1
-	moveq	#pt_finetunenum-1,d7
+	MOVEF.W	pt_finetunenum-1,d7
 pt_InitFtuPeriodTablePointersLoop
 	move.l	a0,(a1)+		; period table pointer
 	add.l	d0,a0			; next period table pointer
