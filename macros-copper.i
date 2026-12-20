@@ -525,7 +525,7 @@ COP_INIT_COLOR00_SCREEN		MACRO
 	IFC "YWRAP","\2"
 		move.l	#(((CL_Y_WRAPPING<<24)|(((\1_hstart1/4)*2)<<16))|$10000)|$fffe,d5 ; CWAIT
 	ENDC
-	move.l	#1<<24,d6		; next rasterline
+	move.l	#1<<24,d6		; next line
 	MOVEF.W	\1_display_y_size-1,d7
 \1_init_color00_screen_loop
 	move.l	d0,(a0)+		; CWAIT
@@ -541,7 +541,7 @@ COP_INIT_COLOR00_SCREEN		MACRO
 		COP_WAIT CL_X_WRAPPING,CL_Y_WRAPPING ; patch cl
 \1_init_color00_skip
 	ENDC
-	add.l	d6,d0			; next rasterline
+	add.l	d6,d0			; next line
 	dbf	d7,\1_init_color00_screen_loop
 	rts
 	ENDM
@@ -644,7 +644,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 				move.l	#BPL1DAT<<16,d2
 			ENDC
 		ENDC
-		move.l	#1<<24,d3	; next rasterline
+		move.l	#1<<24,d3	; next line
 		MOVEF.W \5-1,d7		; number of lines
 \1_init_bplcon4_chunky_loop1
 		move.l	d0,(a0)+	; CWAIT
@@ -700,7 +700,7 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 				move.l	#BPL1DAT<<16,d2
 			ENDC
 		ENDC
-		move.l	#1<<24,d5	; next rasterline
+		move.l	#1<<24,d5	; next line
 		MOVEF.W	\5-1,d7		; number of lines
 \1_init_bplcon4_chunky_loop1
 		move.l	d0,(a0)+	; CWAIT
@@ -1070,7 +1070,7 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 \1_convert_image_data
 	movem.l a4-a6,-(a7)
 	moveq	#16,d3			; colour 16
-	move.w	#RB_NIBBLES_MASK,d4
+	MOVEF.W	RB_NIBBLES_MASK,d4
 	lea	\1_image_data,a0
 	lea	\1_image_color_table(pc),a1
 	IFC "","\2"
@@ -1182,7 +1182,7 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 	movem.l	a3-a6,-(a7)
 	move.l	a7,save_a7(a3)
 	MOVEF.W	$c0,d3			; HAM8 bits mask
-	move.w	#RB_NIBBLES_MASK,d4
+	MOVEF.W	RB_NIBBLES_MASK,d4
 	lea	\1_image_data,a0	; source
 	lea	\1_image_color_table(pc),a1
 	IFC "","\2"

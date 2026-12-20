@@ -152,7 +152,7 @@ wait_coploop
 ; no return value
 	CNOP 0,4
 cop_init_high_colors
-	move.w	#RB_NIBBLES_MASK,d2
+	MOVEF.W	RB_NIBBLES_MASK,d2
 cop_init_high_colors_loop
 	move.l	(a1)+,d0		; RGB8
 	RGB8_TO_RGB4_HIGH d0,d1,d2
@@ -172,7 +172,7 @@ cop_init_high_colors_loop
 ; no return value
 	CNOP 0,4
 cop_init_low_colors
-	move.w	#RB_NIBBLES_MASK,d2
+	MOVEF.W	RB_NIBBLES_MASK,d2
 cop_init_low_colors_loop
 	move.l	(a1)+,d0		; RGB8
 	RGB8_TO_RGB4_LOW d0,d1,d2
@@ -191,7 +191,7 @@ cop_init_low_colors_loop
 ; no return value
 	CNOP 0,4
 cpu_init_high_colors
-	move.w	#RB_NIBBLES_MASK,d2
+	MOVEF.W	RB_NIBBLES_MASK,d2
 cpu_init_high_colors_loop
 	move.l	(a1)+,d0		; RGB8
 	RGB8_TO_RGB4_HIGH d0,d1,d2
@@ -208,7 +208,7 @@ cpu_init_high_colors_loop
 ; no return value
 	CNOP 0,4
 cpu_init_low_colors
-	move.w	#RB_NIBBLES_MASK,d2
+	MOVEF.W	RB_NIBBLES_MASK,d2
 cpu_init_low_colors_loop
 	move.l	(a1)+,d0		; RGB8
 	RGB8_TO_RGB4_LOW d0,d1,d2

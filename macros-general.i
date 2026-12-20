@@ -1390,7 +1390,7 @@ RGB8_TO_RGB8_HIGH_LOW		MACRO
 
 	CNOP 0,4
 \1_convert_color_table
-	move.w	#RB_NIBBLES_MASK,d3
+	MOVEF.W	RB_NIBBLES_MASK,d3
 	lea	\1_color_table(pc),a0
 	move.w	#\2-1,d7		; number of colours
 \1_convert_color_table_loop
@@ -2213,7 +2213,7 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 		move.w	#(\8)*LONGWORD_SIZE,a5 ; offset next colour
 	ENDC
 	MOVEF.W	\3-1,d7			; number of colours
-	bsr	init_color_gradient_RGB8_loop
+	bsr	init_color_gradient_loop
 	ENDM
 
 
@@ -2354,7 +2354,7 @@ INIT_DISPLAY_PATTERN		MACRO
 ; \2 NUMBER:	Column width
 ; Global reference
 ; pf1_display
-; cl2_display_width
+; cl2_chunky_columns_number
 ; pf1_plane_width
 ; Result
 ; no return value
@@ -2372,7 +2372,7 @@ INIT_DISPLAY_PATTERN		MACRO
 	moveq	#1,d3			; 1st colour number
 	move.l	pf1_display(a3),a0
 	move.l	(a0),a0
-	MOVEF.W	(cl2_display_width)-1,d7 ; number of columns
+	MOVEF.W	(cl2_chunky_columns_number)-1,d7 ; number of columns
 \1_init_display_pattern_loop1
 	moveq	#\2-1,d6		; column width
 \1_init_display_pattern_loop2
@@ -2814,7 +2814,7 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 	ENDC
 	tst.w	\1_copy_colors_active(a3)
 	bne.s	\1_copy_color_table_skip2
-	move.w	#RB_NIBBLES_MASK,d3
+	MOVEF.W	RB_NIBBLES_MASK,d3
 	IFGT \1_colors_number-32
 		MOVEF.W \1_start_color<<3,d4 ; counter colour registers per colour bank
 	ENDC
