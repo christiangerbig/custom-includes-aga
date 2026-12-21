@@ -2557,7 +2557,7 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 ; _y_angle_speed
 ; _y_distance
 ; _y_center
-; _display_width
+; _chunky_columns_number
 ; _bars_number
 ; _y_radius
 ; _y_angle_step
@@ -2587,7 +2587,7 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
-		moveq	#\*LEFT(\3,3)_display_width-1,d7 ; number of columns
+		moveq	#\*LEFT(\3,3)_chunky_columns_number-1,d7 ; number of columns
 \1_get_yz_coordinates_loop1
 		moveq	#\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2
@@ -2634,7 +2634,7 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 		lea	sine_table(pc),a0
 		lea	\1_yz_coordinates(pc),a1
 		move.w	#\1_y_center,a2
-		moveq	#\*LEFT(\3,3)_display_width-1,d7 ; number of columns
+		moveq	#\*LEFT(\3,3)_chunky_columns_number-1,d7 ; number of columns
 \1_get_yz_coordinates_loop1
 		moveq	#\1_bars_number-1,d6
 \1_get_yz_coordinates_loop2

@@ -1683,9 +1683,8 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 ; \2 STRING:	["cl1", "cl2"] copperlist label prefix
 ; \3 STRING:	["construction1", "construction2"] name of copperlist
 ; \4 STRING:	Extension[1..n]
-; \5 NUMBER:	[16, 32] number of commands per loop
-; \6 LABEL:	Sub routine clear by cpu (optional)
-; \7 LABEL:	Sub routine clear by blitter (optional)
+; \5 STRING:	["CPU", "BLITTER"] restore mode
+; \6 NUMBER:	[16, 32] number of commands per loop for cpu restore mode
 ; Global reference
 ; \2_display_y_size
 ; \1_restore_blit_x_size
@@ -1705,98 +1704,97 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Extension missing
 	ENDC
 	IFC "","\5"
-		FAIL Macro RESTORE_BLCON4_CHUNKY: Number of commands per loop missing
+		FAIL Macro RESTORE_BLCON4_CHUNKY: Restore mode missing
+	ENDC
+	IFC "CPU","\5"
+		IFC "","\6"
+			FAIL Macro RESTORE_BLCON4_CHUNKY: Number of commands per loop missing
+		ENDC
 	ENDC
 
 	CNOP 0,4
 \1_\2_restore_copperlist
-	IFEQ \1_restore_cl_cpu_enabled
-		IFC "","\6"
-			IFC "16","\5"
-				moveq	#-2,d0 ; 2nd word CWAIT
-				MOVEF.L	\2_\4_size*16,d1
-				move.l	\2_\3(a3),a0
-				ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
-				MOVEF.W	(\2_display_y_size/WORD_BITS)-1,d7
-\1_\2_restore_copperlist_loop
-				move.w	d0,(a0)	; restore CWAIT 2nd word
-				move.w	d0,\2_\4_size*1(a0)
-				move.w	d0,\2_\4_size*2(a0)
-				move.w	d0,\2_\4_size*3(a0)
-				move.w	d0,\2_\4_size*4(a0)
-				move.w	d0,\2_\4_size*5(a0)
-				move.w	d0,\2_\4_size*6(a0)
-				move.w	d0,\2_\4_size*7(a0)
-				move.w	d0,\2_\4_size*8(a0)
-				move.w	d0,\2_\4_size*9(a0)
-				move.w	d0,\2_\4_size*10(a0)
-				move.w	d0,\2_\4_size*11(a0)
-				move.w	d0,\2_\4_size*12(a0)
-				move.w	d0,\2_\4_size*13(a0)
-				move.w	d0,\2_\4_size*14(a0)
-				add.l	d1,a0 ; skip lines in cl
-				move.w	d0,(\2_\4_size*15)-(\2_\4_size*16)(a0)
-				dbf	d7,\1_\2_restore_copperlist_loop
-				rts
-			ENDC
-			IFC "32","\5"
-				moveq	#-2,d0 ; 2nd word CWAIT
-				MOVEF.L	\2_\4_size*32,d1
-				move.l	\2_\3(a3),a0
-				ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
-				MOVEF.W	(\2_display_y_size/32)-1,d7
-\1_\2_restore_copperlist_loop
-				move.w	d0,(a0)	; restore 2nd word CWAIT
-				move.w	d0,\2_\4_size*1(a0)
-				move.w	d0,\2_\4_size*2(a0)
-				move.w	d0,\2_\4_size*3(a0)
-				move.w	d0,\2_\4_size*4(a0)
-				move.w	d0,\2_\4_size*5(a0)
-				move.w	d0,\2_\4_size*6(a0)
-				move.w	d0,\2_\4_size*7(a0)
-				move.w	d0,\2_\4_size*8(a0)
-				move.w	d0,\2_\4_size*9(a0)
-				move.w	d0,\2_\4_size*10(a0)
-				move.w	d0,\2_\4_size*11(a0)
-				move.w	d0,\2_\4_size*12(a0)
-				move.w	d0,\2_\4_size*13(a0)
-				move.w	d0,\2_\4_size*14(a0)
-				move.w	d0,\2_\4_size*15(a0)
-				move.w	d0,\2_\4_size*16(a0)
-				move.w	d0,\2_\4_size*17(a0)
-				move.w	d0,\2_\4_size*18(a0)
-				move.w	d0,\2_\4_size*19(a0)
-				move.w	d0,\2_\4_size*20(a0)
-				move.w	d0,\2_\4_size*21(a0)
-				move.w	d0,\2_\4_size*22(a0)
-				move.w	d0,\2_\4_size*23(a0)
-				move.w	d0,\2_\4_size*24(a0)
-				move.w	d0,\2_\4_size*25(a0)
-				move.w	d0,\2_\4_size*26(a0)
-				move.w	d0,\2_\4_size*27(a0)
-				move.w	d0,\2_\4_size*28(a0)
-				move.w	d0,\2_\4_size*29(a0)
-				move.w	d0,\2_\4_size*30(a0)
-				add.l	d1,a0 ; skip lines in cl
-				move.w	d0,(\2_\4_size*31)-(\2_\4_size*32)(a0)
-				dbf	d7,\1_\2_restore_copperlist_loop
-				rts
-			ENDC
-		ENDC
-	ENDC
-	IFEQ \1_restore_cl_blitter_enabled
-		IFC "","\7"
+	IFC "CPU","\5"
+		IFC "16","\6"
+			MOVEF.W	-2,d0	; 2nd word of CWAIT
+			MOVEF.L	\2_\4_size*16,d1 ; skip lines
 			move.l	\2_\3(a3),a0
 			ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
-			WAITBLIT
-			move.l	#(BC0F_DEST|ANBNC|ANBC|ABNC|ABC)<<16,BLTCON0-DMACONR(a6) ; Minterm D = A
-			move.l	a0,BLTDPT-DMACONR(a6) ; destination
-			move.w	#\2_\4_size-\1_restore_blit_width,BLTDMOD-DMACONR(a6)
-			move.w	#$fffe,BLTADAT-DMACONR(a6) ; 2nd word CWAIT
-			move.w	#((\1_restore_blit_y_size)<<6)|(\1_restore_blit_x_size/WORD_BITS),BLTSIZE-DMACONR(a6)
-			rts
+			MOVEF.W	(\2_display_y_size/WORD_BITS)-1,d7
+\1_\2_restore_copperlist_loop
+			move.w	d0,(a0)	; restore 2nd word of CWAIT
+			move.w	d0,\2_\4_size*1(a0)
+			move.w	d0,\2_\4_size*2(a0)
+			move.w	d0,\2_\4_size*3(a0)
+			move.w	d0,\2_\4_size*4(a0)
+			move.w	d0,\2_\4_size*5(a0)
+			move.w	d0,\2_\4_size*6(a0)
+			move.w	d0,\2_\4_size*7(a0)
+			move.w	d0,\2_\4_size*8(a0)
+			move.w	d0,\2_\4_size*9(a0)
+			move.w	d0,\2_\4_size*10(a0)
+			move.w	d0,\2_\4_size*11(a0)
+			move.w	d0,\2_\4_size*12(a0)
+			move.w	d0,\2_\4_size*13(a0)
+			move.w	d0,\2_\4_size*14(a0)
+			add.l	d1,a0	; skip lines
+			move.w	d0,(\2_\4_size*15)-(\2_\4_size*16)(a0)
+			dbf	d7,\1_\2_restore_copperlist_loop
+		ENDC
+		IFC "32","\6"
+			moveq	#-2,d0	; 2nd word CWAIT
+			MOVEF.L	\2_\4_size*32,d1 ; skip lines
+			move.l	\2_\3(a3),a0
+			ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
+			MOVEF.W	(\2_display_y_size/32)-1,d7
+\1_\2_restore_copperlist_loop
+			move.w	d0,(a0)	; restore 2nd word of CWAIT
+			move.w	d0,\2_\4_size*1(a0)
+			move.w	d0,\2_\4_size*2(a0)
+			move.w	d0,\2_\4_size*3(a0)
+			move.w	d0,\2_\4_size*4(a0)
+			move.w	d0,\2_\4_size*5(a0)
+			move.w	d0,\2_\4_size*6(a0)
+			move.w	d0,\2_\4_size*7(a0)
+			move.w	d0,\2_\4_size*8(a0)
+			move.w	d0,\2_\4_size*9(a0)
+			move.w	d0,\2_\4_size*10(a0)
+			move.w	d0,\2_\4_size*11(a0)
+			move.w	d0,\2_\4_size*12(a0)
+			move.w	d0,\2_\4_size*13(a0)
+			move.w	d0,\2_\4_size*14(a0)
+			move.w	d0,\2_\4_size*15(a0)
+			move.w	d0,\2_\4_size*16(a0)
+			move.w	d0,\2_\4_size*17(a0)
+			move.w	d0,\2_\4_size*18(a0)
+			move.w	d0,\2_\4_size*19(a0)
+			move.w	d0,\2_\4_size*20(a0)
+			move.w	d0,\2_\4_size*21(a0)
+			move.w	d0,\2_\4_size*22(a0)
+			move.w	d0,\2_\4_size*23(a0)
+			move.w	d0,\2_\4_size*24(a0)
+			move.w	d0,\2_\4_size*25(a0)
+			move.w	d0,\2_\4_size*26(a0)
+			move.w	d0,\2_\4_size*27(a0)
+			move.w	d0,\2_\4_size*28(a0)
+			move.w	d0,\2_\4_size*29(a0)
+			move.w	d0,\2_\4_size*30(a0)
+			add.l	d1,a0	; skip lines
+			move.w	d0,(\2_\4_size*31)-(\2_\4_size*32)(a0)
+			dbf	d7,\1_\2_restore_copperlist_loop
 		ENDC
 	ENDC
+	IFC "BLITTER","\5"
+		move.l	\2_\3(a3),a0
+		ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_WAIT+WORD_SIZE,a0
+		WAITBLIT
+		move.l	#(BC0F_DEST|ANBNC|ANBC|ABNC|ABC)<<16,BLTCON0-DMACONR(a6) ; minterm D = A
+		move.l	a0,BLTDPT-DMACONR(a6) ; destination
+		move.w	#\2_\4_size-\1_restore_blit_width,BLTDMOD-DMACONR(a6)
+		move.w	#$fffe,BLTADAT-DMACONR(a6) ; 2nd word of CWAIT
+		move.w	#((\1_restore_blit_y_size)<<6)|(\1_restore_blit_x_size/WORD_BITS),BLTSIZE-DMACONR(a6)
+	ENDC
+	rts
 	ENDM
 
 
@@ -1814,7 +1812,7 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 ; \9 STRING:	["45"] (optional)
 ; Global reference
 ; \1_yz_coordinates
-; \2_display_width
+; \2_chunky_columns_number
 ; \1_bars_number
 ; Result
 ; no return value
@@ -1865,9 +1863,9 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 		ADDQ.W	\8*BYTE_SIZE,a5 ; offset table start
 	ENDC
 	IFC "45","\9"
-		MOVEF.W	(\2_display_width-1)-1,d7 ; number of columns
+		MOVEF.W	(\2_chunky_columns_number-1)-1,d7 ; number of columns
 	ELSE
-		moveq	#\2_display_width-1,d7 ; number of columns
+		moveq	#\2_chunky_columns_number-1,d7 ; number of columns
 	ENDC
 \1_set_background_bars_loop1
 	move.l	a5,a1			; BPLAM table
@@ -1908,7 +1906,7 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 ; \9 STRING:	["45"] (optional)
 ; Global reference
 ; \1_yz_coordinates
-; \2_display_width
+; \2_chunky_columns_number
 ; \1_bars_number
 ; Result
 ; no return value
@@ -1959,9 +1957,9 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 		ADDQ.W	\8,a5		; offset table start
 	ENDC
 	IFC "45","\9"
-		MOVEF.W	(\2_display_width-1)-1,d7 ; number of columns
+		MOVEF.W	(\2_chunky_columns_number-1)-1,d7 ; number of columns
 	ELSE
-		moveq	#\2_display_width-1,d7 ; number of columns
+		moveq	#\2_chunky_columns_number-1,d7 ; number of columns
 	ENDC
 \1_set_foreground_bars_loop1
 	move.l	a5,a1			; BPLAM table
@@ -1991,6 +1989,8 @@ COPY_TWISTED_BAR		MACRO
 ; \2 STRING:	["cl1","cl2"] copperlist label prefix
 ; \3 STRING:	"extension[1..n]"
 ; \4 NUMBER:	[14, 15, 32, 48] bar height in lines
+; a1.l		BPLAM table
+; a4.l		Copperlist
 ; Result
 ; no return value
 	IFC "","\0"
