@@ -1516,9 +1516,9 @@ INIT_CHARS_X_POSITIONS	MACRO
 	ENDC
 \1_init_chars_x_positions_loop
 	IFNC "BACKWARDS","\3"
-		move.w	d0,(a0)+	; store x
+		move.w	d0,(a0)+	; x
 	ELSE
-		move.w	d0,-(a0)	; store x
+		move.w	d0,-(a0)	; x
 	ENDC
 	add.w	d1,d0			; next x position
 	dbf	d7,\1_init_chars_x_positions_loop
@@ -1551,7 +1551,7 @@ INIT_CHARS_Y_POSITIONS		MACRO
 		MOVEF.W	(\1_\2)-1,d7	; number of characters
 	ENDC
 \1_init_chars_y_positions_loop
-	move.w	d0,(a0)+		; store y
+	move.w	d0,(a0)+		; y
 	add.w	d1,d0			; next character image
 	dbf	d7,\1_init_chars_y_positions_loop
 	rts
@@ -2726,7 +2726,7 @@ RGB8_COLOR_FADER		MACRO
 	move.l	d0,d3			; updated red
 	move.w	d1,d3			; updated green
 	move.b	d2,d3			; updated blue
-	move.l	d3,(a0)+		; store RGB8
+	move.l	d3,(a0)+		; RGB8
 	dbf	d7,\1_fader_loop
 	move.w	d6,d0			; RGB counter
 	rts
