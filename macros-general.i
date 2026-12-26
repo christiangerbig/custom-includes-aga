@@ -2268,7 +2268,7 @@ init_color_gradients_loop2\@
 init_color_gradients_skip\@
 	movem.l d5/d7,-(a7)
 	MOVEF.L	\1-1,d7			; number of colours
-	bsr	init_color_gradient_RGB8_loop
+	bsr	init_color_gradient_loop
 	movem.l	(a7)+,d5/d7
 	dbf	d5,init_color_gradients_loop2\@
 	dbf	d7,init_color_gradients_loop1\@
