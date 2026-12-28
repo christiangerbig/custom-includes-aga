@@ -2421,7 +2421,6 @@ blind_fader_in_skip
 		ENDC
 	ENDC
 	move.l	\1_display(a3),a4
-	move.l	\1_construction2(a3),a4
 	IFC "","\2"
 		ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a4
 	ELSE
@@ -2521,7 +2520,6 @@ blind_fader_out_skip2
 		ENDC
 	ENDC
 	move.l	\1_display(a3),a4
-	move.l	\1_construction2(a3),a4
 	IFC "","\2"
 		ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a4
 	ELSE
