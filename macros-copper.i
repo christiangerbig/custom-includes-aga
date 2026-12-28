@@ -2459,6 +2459,7 @@ FX_BLIND_FADER_OUT		MACRO
 ; \1 STRING:	["cl1", "cl2"] copperlist label prefix
 ; \2 STRING:	Extension offset (optional)
 ; \3 STRING:	Extension size (optional)
+; \4 STRING:	Label of a subroutine called when finished (optional)
 ; Result
 ; no return value
 ; Global refererence
@@ -2489,6 +2490,11 @@ blind_fader_out
 	subq.w	#bf_speed,d0		; decrease table start
 	bpl.s	blind_fader_out_skip1
 	move.w	#FALSE,bfo_active(a3)
+	IFNC "","\4"
+		move.l	d2,-(a7)
+		bsr	\4		; call subroutine
+		move.l	(a7)+,d2
+	ENDC
 	bra.s	blind_fader_out_skip2
 	CNOP 0,4
 blind_fader_out_skip1
