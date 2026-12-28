@@ -2353,3 +2353,203 @@ CL_COLORMAP_LOW			MACRO
 \1_COLOR31_low\2		RS.L 1
 	ENDC
 	ENDM
+
+
+FX_BLIND_FADER_IN		MACRO
+; Input
+; \1 STRING:	["cl1", "cl2"] copperlist label prefix
+; \2 STRING:	Extension offset (optional)
+; \3 STRING:	Extension size (optional)
+; \4 STRING:	Trigger a variable to true when finished (optional)
+; Result
+; no return value
+; Global refererence
+; bf_lamellas_number
+; bf_lamella_height
+; bf_registers_table_start
+; bf_speed
+; bf_step1
+; bf_step2
+; bf_registers_table_length
+; bfi_active
+; _construction1
+; _construction2
+; _display
+; _extension1_entry+_ext1_BPL1DAT
+; _extension1_size
+	IFC "","\1"
+		FAIL Macro FX_BLIND_FADER_IN: Copperlist label prefix missing
+	ENDC
+
+	CNOP 0,4
+blind_fader_in
+	move.l	a4,-(a7)
+	tst.w	bfi_active(a3)
+	bne.s	blind_fader_in_quit
+	move.w	bf_registers_table_start(a3),d2
+	move.w	d2,d0
+	addq.w	#bf_speed,d0		; increase table start
+	cmp.w	#bf_registers_table_length/2,d0 ; overflow ?
+	ble.s	blind_fader_in_skip
+	move.w	#FALSE,bfi_active(a3)
+	IFNC "","\4"
+		clr.w	\4(a3)		; trigger a variable to true state
+	ENDC
+blind_fader_in_skip
+	move.w	d0,bf_registers_table_start(a3)
+	MOVEF.W	bf_registers_table_length-1,d3 ; overflow
+	IFC "","\3"
+		MOVEF.L \1_extension1_size,d4
+	ELSE
+		MOVEF.L \3,d4
+	ENDC
+	lea	bf_registers_table(pc),a0
+	IFNE \1_size1
+		move.l	\1_construction1(a3),a1
+		IFC "","\2"
+			ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a1
+		ELSE
+			ADDF.W	\2,a1
+		ENDC
+	ENDC
+	IFNE \1_size2
+		move.l	\1_construction2(a3),a2
+		IFC "","\2"
+			ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a2
+		ELSE
+			ADDF.W	\2,a2
+		ENDC
+	ENDC
+	move.l	\1_display(a3),a4
+	move.l	\1_construction2(a3),a4
+	IFC "","\2"
+		ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a4
+	ELSE
+		ADDF.W	\2,a4
+	ENDC
+	MOVEF.W	bf_lamellas_number-1,d7
+blind_fader_in_loop1
+	move.w	d2,d1			; table start
+	MOVEF.W	bf_lamella_height-1,d6
+blind_fader_in_loop2
+	move.w	(a0,d1.w*2),d0		; register address (NOOP or BPL1DAT)
+	addq.w	#bf_step1,d1		; next entry
+	IFNE \1_size1
+		move.w	d0,(a1)		; register address
+		add.l	d4,a1		; next line
+	ENDC
+	IFNE \1_size2
+		move.w	d0,(a2)		; register address
+		add.l	d4,a2		; next line
+	ENDC
+	move.w	d0,(a4)			; register address
+	and.w	d3,d1			; remove overflow
+	add.l	d4,a4			; next line
+	dbf	d6,blind_fader_in_loop2
+	addq.w	#bf_step2,d2		; increase table start
+	and.w	d3,d2			; remove overflow
+	dbf	d7,blind_fader_in_loop1
+blind_fader_in_quit
+	move.l	(a7)+,a4
+	rts
+	ENDM
+
+
+FX_BLIND_FADER_OUT		MACRO
+; Input
+; \1 STRING:	["cl1", "cl2"] copperlist label prefix
+; \2 STRING:	Extension offset (optional)
+; \3 STRING:	Extension size (optional)
+; Result
+; no return value
+; Global refererence
+; bf_lamellas_number
+; bf_lamella_height
+; bf_registers_table_start
+; bf_speed
+; bf_step1
+; bf_step2
+; bf_registers_table_length
+; bfi_active
+; _construction1
+; _construction2
+; _display
+; _extension1_entry+_ext1_BPL1DAT
+; _extension1_size
+	IFC "","\1"
+		FAIL Macro FX_BLIND_FADER_OUT: Copperlist label prefix missing
+	ENDC
+
+	CNOP 0,4
+blind_fader_out
+	move.l	a4,-(a7)
+	tst.w	bfo_active(a3)
+	bne.s	blind_fader_out_quit
+	move.w	bf_registers_table_start(a3),d2
+	move.w	d2,d0
+	subq.w	#bf_speed,d0		; decrease table start
+	bpl.s	blind_fader_out_skip1
+	move.w	#FALSE,bfo_active(a3)
+	bra.s	blind_fader_out_skip2
+	CNOP 0,4
+blind_fader_out_skip1
+	move.w	d0,bf_registers_table_start(a3)
+blind_fader_out_skip2
+	MOVEF.W	bf_registers_table_length-1,d3 ; overflow
+	MOVEF.L cl2_extension1_size,d4
+	lea	bf_registers_table(pc),a0
+	IFC "","\3"
+		MOVEF.L \1_extension1_size,d4
+	ELSE
+		MOVEF.L \3,d4
+	ENDC
+	lea	bf_registers_table(pc),a0
+	IFNE \1_size1
+		move.l	\1_construction1(a3),a1
+		IFC "","\2"
+			ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a1
+		ELSE
+			ADDF.W	\2,a1
+		ENDC
+	ENDC
+	IFNE \1_size2
+		move.l	\1_construction2(a3),a2
+		IFC "","\2"
+			ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a2
+		ELSE
+			ADDF.W	\2,a2
+		ENDC
+	ENDC
+	move.l	\1_display(a3),a4
+	move.l	\1_construction2(a3),a4
+	IFC "","\2"
+		ADDF.W	\1_extension1_entry+\1_ext1_BPL1DAT,a4
+	ELSE
+		ADDF.W	\2,a4
+	ENDC
+	MOVEF.W	bf_lamellas_number-1,d7
+blind_fader_out_loop1
+	move.w	d2,d1			; table start
+	MOVEF.W	bf_lamella_height-1,d6
+blind_fader_out_loop2
+	move.w	(a0,d1.w*2),d0		; register address (NOOP or BPL1DAT)
+	addq.w	#bf_step1,d1		; next entry
+	IFNE \1_size1
+		move.w	d0,(a1)		; register address
+		add.l	d4,a1		; next line
+	ENDC
+	IFNE \1_size2
+		move.w	d0,(a2)		; register address
+		add.l	d4,a2		; next line
+	ENDC
+	move.w	d0,(a4)			; register address
+	and.w	d3,d1			; remove overflow
+	add.l	d4,a4			; next line
+	dbf	d6,blind_fader_out_loop2
+	addq.w	#bf_step2,d2		; increase table start
+	and.w	d3,d2			; remove overflow
+	dbf	d7,blind_fader_out_loop1
+blind_fader_out_quit
+	move.l	(a7)+,a4
+	rts
+	ENDM
