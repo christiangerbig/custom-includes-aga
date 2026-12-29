@@ -8,12 +8,15 @@ SET_SPRITE_POSITION		MACRO
 ; \3 WORD:	SPRxCTL
 	IFC "","\1"
 		FAIL Macro SET_SPRITE_POSITION: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_SPRITE_POSITION: Y position missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro SET_SPRITE_POSITION: Height missing
+		MEXIT
 	ENDC
 
 	rol.w	#8,\2			;  SV7 SV6 SV5 SV4 SV3 SV2 SV1 SV0 --- --- --- --- --- --- --- SV8
@@ -36,15 +39,18 @@ INIT_SPRITE_CONTROL_WORDS_1X		MACRO
 ; \2 WORD:	Y position
 ; \3 WORD:	Height
 ; Result
-; \2 LONGWORD:	low word SPRxCTL, high word SPRxPOS
+; \2 LONGWORD:	high word: SPRxPOS, low word: SPRxCTL
 	IFC "","\1"
 		FAIL Macro INIT_SPRITE_CONTROL_WORDS_1X: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_SPRITE_CONTROL_WORDS_1X: Y position missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_SPRITE_CONTROL_WORDS_1X: Height missing
+		MEXIT
 	ENDC
 
 	SET_SPRITE_POSITION \1,\2,\3
@@ -60,19 +66,23 @@ SET_SPRITE_POSITION_V9		MACRO
 ; \3 WORD:	Height
 ; \4 BYTE:	Scratch register
 ; Result
-; \2 WORD: SPRxPOS
-; \3 WORD: SPRxCTL
+; \2 WORD:	SPRxPOS
+; \3 WORD:	SPRxCTL
 	IFC "","\1"
 		FAIL Macro SET_SPRITE_POSITION_V9: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_SPRITE_POSITION_V9: Y position missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro SET_SPRITE_POSITION_V9: Height missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro SET_SPRITE_POSITION_V9: Scratch register missing
+		MEXIT
 	ENDC
 
 	rol.w	#7,\2			; SV8 SV7 SV6 SV5 SV4 SV3 SV2 SV1 SV0 --- --- --- --- --- --- SV9
@@ -105,7 +115,7 @@ spr_init_pointers_table
 ; spr_pointers_display
 ; spr_number
 ; Result
-; no retrn value
+; no return value
 	IFNE spr_x_size1
 		lea	spr0_construction(a3),a0
 		lea	spr_pointers_construction(pc),a1
@@ -144,7 +154,7 @@ spr_copy_structures
 ; sprite6_size
 ; sprite7_size
 ; Result
-; no retrn value
+; no return value
 	move.l	a4,-(a7)
 	lea	spr_pointers_construction(pc),a2
 	lea	spr_pointers_display(pc),a4
@@ -191,18 +201,22 @@ INIT_ATTACHED_SPRITES_CLUSTER	MACRO
 ; Global refefrence
 ; _image_data
 ; Result
-; no retrn value
+; no return value
 	IFC "","\1"
 		FAIL Macro INIT_ATTACHED_SPRITES_CLUSTER: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_ATTACHED_SPRITES_CLUSTER: Table sprite structures pointers missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_ATTACHED_SPRITES_CLUSTER: Width missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_ATTACHED_SPRITES_CLUSTER: Height missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -453,13 +467,14 @@ SWAP_SPRITES			MACRO
 ; spr_pointeonstruction
 ; spr_pointers_display
 ; Result
-; no retrn value
-	IFC "","\1"
-		FAIL Macro SWAP_SPRITE_STRUCTURES: Number of sprites missing
-	ENDC
-
+; no return value
 	CNOP 0,4
 swap_sprite_structures
+	IFC "","\1"
+		FAIL Macro SWAP_SPRITE_STRUCTURES: Number of sprites missing
+		MEXIT
+	ENDC
+
 	IFC "","\2"
 		lea	spr_pointers_construction(pc),a0
 		lea	spr_pointers_display(pc),a1
@@ -486,17 +501,18 @@ SET_SPRITES			MACRO
 ; _display
 ; spr_pointers_display
 ; Result
-; no retrn value
-	IFC "","\1"
-		FAIL Macro SWAP_SPRITE_STRUCTURES: Copperlist label prefix missing
-	ENDC
-
-	IFC "","\2"
-		FAIL Macro SWAP_SPRITE_STRUCTURES: Number of sprites missing
-	ENDC
-
+; no return value
 	CNOP 0,4
 set_sprite_pointers
+	IFC "","\1"
+		FAIL Macro SWAP_SPRITE_STRUCTURES: Copperlist label prefix missing
+		MEXIT
+	ENDC
+	IFC "","\2"
+		FAIL Macro SWAP_SPRITE_STRUCTURES: Number of sprites missing
+		MEXIT
+	ENDC
+
 	move.l	\1_display(a3),a0
 	IFC "","\3"
 		lea	spr_pointers_display(pc),a1

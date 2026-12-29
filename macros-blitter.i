@@ -33,7 +33,9 @@ GET_LINE_PARAMETERS		MACRO
 ; d0.l  high word: BLTCON0, low word BLTCON1
 	IFC "","\1"
 		FAIL Macro GET_LINE_PARAMETERS: Labels prefix missing
+		MEXIT
 	ENDC
+
 	cmp.w	d1,d3
 	IFC "AREAFILL","\2"
 		beq	\5		; y1 = y2

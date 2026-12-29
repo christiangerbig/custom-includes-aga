@@ -6,9 +6,11 @@ COP_MOVE			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_MOVE: Source missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_MOVE: Custom register offset missing
+		MEXIT
 	ENDC
 
 	move.w	#\2,(a0)+		; CUSTOM register offset
@@ -24,9 +26,11 @@ COP_MOVEQ			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_MOVEQ: Source missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_MOVEQ: Custom register offset missing
+		MEXIT
 	ENDC
 
 	move.l	#((\2)<<16)|((\1)&$ffff),(a0)+ ; CMOVE
@@ -41,9 +45,11 @@ COP_WAIT			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_WAIT: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_WAIT: Y osition missing
+		MEXIT
 	ENDC
 
 	move.l	#((((\2)<<24)|((((\1)/4)*2)<<16))|$10000)|$fffe,(a0)+ ; CWAIT
@@ -66,9 +72,11 @@ COP_WAITBLIT2			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_WAITBLIT2: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_WAITBLIT2: Y position missing
+		MEXIT
 	ENDC
 
 	move.l	#((((\2)<<24)|((((\1)/4)*2)<<16))|$10000)|$7ffe,(a0)+ ; CWAIT & wait for blitter
@@ -83,9 +91,11 @@ COP_SKIP			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_SKIP: X position missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_SKIP: Y position missing
+		MEXIT
 	ENDC
 
 	move.l	#((\2)<<24)|((((\1)/4)*2)<<16)|$ffff,(a0)+ ; CSKIP
@@ -124,9 +134,11 @@ COP_INIT_PLAYFIELD_REGISTERS	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_PLAYFIELD_REGISTERS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro COP_INIT_PLAYFIELD_REGISTERS: Type of display missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -238,6 +250,7 @@ COP_INIT_BITPLANE_POINTERS	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BITPLANE_POINTERS: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -272,12 +285,15 @@ COP_SET_BITPLANE_POINTERS	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_SET_BITPLANE_POINTERS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_SET_BITPLANE_POINTERS: Name of copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COP_SET_BITPLANE_POINTERS: Number of bitplanes playfield1 missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -356,6 +372,7 @@ COP_INIT_SPRITE_POINTERS	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_SPRITE_POINTERS: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -383,12 +400,15 @@ COP_SET_SPRITE_POINTERS		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_SET_SPRITE_POINTERS: Copperlist labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_SET_SPRITE_POINTERS: Name of copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COP_SET_SPRITE_POINTERS: Number of sprites missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -419,6 +439,7 @@ COP_SELECT_COLOR_HIGH_BANK	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_SELECT_COLOR_HIGH_BANK MACRO: Color bank number missing
+		MEXIT
 	ENDC
 
 	COP_MOVEQ bplcon3_bits1|(BPLCON3F_BANK0*\1),BPLCON3
@@ -438,6 +459,7 @@ COP_SELECT_COLOR_LOW_BANK	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_SELECT_COLOR_LOW_BANK MACRO: Color bank number missing
+		MEXIT
 	ENDC
 
 	COP_MOVEQ bplcon3_bits2|(BPLCON3F_BANK0*\1),BPLCON3
@@ -458,9 +480,11 @@ COP_LOAD_COLORMAP_HIGH		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_LOAD_COLORMAP_HIGH: 1st colour register offset missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_LOAD_COLORMAP_HIGH: Number of colours missing
+		MEXIT
 	ENDC
 
 	move.w	#\1,d3			; 1st colour register offset
@@ -483,9 +507,11 @@ COP_LOAD_COLORMAP_LOW		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_LOAD_COLORMAP_LOW: 1st colour register offset missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_LOAD_COLORMAP_LOW: Number of colours missing
+		MEXIT
 	ENDC
 
 	move.w	#\1,d3			; 1st colour register offset
@@ -513,6 +539,7 @@ COP_INIT_COLOR00_SCREEN		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_COLOR00_SCREEN: Copperlist label prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -561,12 +588,15 @@ COP_RESET_COLOR00		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_RESET_COLOR: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_RESET_COLOR: X position missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COP_RESET_COLOR: Y position missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -605,27 +635,35 @@ COP_INIT_BPLCON4_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: HSTART missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: VSTART missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Width missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Height missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Boolean open border missing
+		MEXIT
 	ENDC
 	IFC "","\7"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Boolean quick clear missing
+		MEXIT
 	ENDC
 	IFC "","\8"
 		FAIL Macro COP_INIT_BPLCON4_CHUNKY: Boolean background effect missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -744,18 +782,23 @@ COP_INIT_BPLCON1_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: HSTART missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: VSTART missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: Width missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro COP_INIT_BPLCON1_CHUNKY: Height missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -790,6 +833,7 @@ COP_INIT_COPINT			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COP_INIT_COPINT: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	CNOP 0,4
 \1_init_copper_interrupt
@@ -819,9 +863,11 @@ COPY_COPPERLIST			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COPY_COPPERLIST: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COPY_COPPERLIST: Number of copperlists missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -863,12 +909,15 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -946,12 +995,15 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1058,12 +1110,15 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: Labels-Prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_RGB8_CHUNKY: Pointer base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1169,12 +1224,15 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY: Labels-Prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1299,15 +1357,19 @@ CONVERT_IMAGE_TO_BPLCON4_CHUNKY	MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CONVERT_IMAGE_TO_BPLCON4_CHUNKY:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1420,9 +1482,11 @@ SWAP_COPPERLIST			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro SWAP_COPPERLIST: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SWAP_COPPERLIST: Number of copperlists missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1453,6 +1517,7 @@ SET_COPPERLIST			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro SET_COPPERLIST: Copperlist label prefix missing
+		MEXIT
 	ENDC
 
 	IFC "cl1","\1"
@@ -1485,18 +1550,23 @@ CLEAR_COLOR00_SCREEN		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Label prefix copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Name of copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro CLEAR_COLOR00_SCREEN: Number of commands per loop missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1638,18 +1708,22 @@ CLEAR_BPLCON4_CHUNKY		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CLEAR_CHUNKY: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CLEAR_CHUNKY: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro CLEAR_CHUNKY: Name of copperlist missing
 	ENDC
 	IFC "","\4"
 		FAIL Macro CLEAR_CHUNKY: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro CLEAR_CHUNKY: Boolean quick clear missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1693,22 +1767,28 @@ RESTORE_BPLCON4_CHUNKY		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Name of copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro RESTORE_BLCON4_CHUNKY: Restore mode missing
+		MEXIT
 	ENDC
 	IFC "CPU","\5"
 		IFC "","\6"
 			FAIL Macro RESTORE_BLCON4_CHUNKY: Number of commands per loop missing
+			MEXIT
 		ENDC
 	ENDC
 
@@ -1818,27 +1898,35 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Name of copperlist missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Bar height missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS:  BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\7"
 		FAIL Macro SET_TWISTED_BACKGROUND_BARS:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1912,27 +2000,35 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Name of coppwerelist missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Bar height missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS:  BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\7"
 		FAIL Macro SET_TWISTED_FOREGROUND_BARS:  base missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1995,18 +2091,23 @@ COPY_TWISTED_BAR		MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro COPY_TWISTED_BAR: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro COPY_TWISTED_BAR: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COPY_TWISTED_BAR: Copperlist label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COPY_TWISTED_BAR: Extension missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro COPY_TWISTED_BAR: Bar height missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -2257,9 +2358,11 @@ CL_COLORMAP_HIGH		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL FULL_COLOR_PALETTE_HIGH: Label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL FULL_COLOR_PALETTE_HIGH: Colour bank number missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"		; start with COLOR00
@@ -2311,9 +2414,11 @@ CL_COLORMAP_LOW			MACRO
 ; no return value
 	IFC "","\1"
 		FAIL FULL_COLOR_PALETTE_LOW: Label prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL FULL_COLOR_PALETTE_LOW: Colour bank number missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"		; start with COLOR00
@@ -2361,8 +2466,6 @@ FX_BLIND_FADER_IN		MACRO
 ; \2 STRING:	Extension offset (optional)
 ; \3 STRING:	Extension size (optional)
 ; \4 STRING:	Label of a subroutine called when finished (optional)
-; Result
-; no return value
 ; Global refererence
 ; bf_lamellas_number
 ; bf_lamella_height
@@ -2377,12 +2480,15 @@ FX_BLIND_FADER_IN		MACRO
 ; _display
 ; _extension1_entry+_ext1_BPL1DAT
 ; _extension1_size
-	IFC "","\1"
-		FAIL Macro FX_BLIND_FADER_IN: Copperlist label prefix missing
-	ENDC
-
+; Result
+; no return value
 	CNOP 0,4
 blind_fader_in
+	IFC "","\1"
+		FAIL Macro FX_BLIND_FADER_IN: Copperlist label prefix missing
+		MEXIT
+	ENDC
+
 	move.l	a4,-(a7)
 	tst.w	bfi_active(a3)
 	bne.s	blind_fader_in_quit
@@ -2401,7 +2507,7 @@ blind_fader_in
 blind_fader_in_skip1
 	move.w	d0,bf_registers_table_start(a3)
 blind_fader_in_skip2
-	MOVEF.W	bf_registers_table_length-1,d3 ; overflow
+	MOVEF.W	bf_registers_table_length,d3 ; overflow
 	IFC "","\3"
 		MOVEF.L \1_extension1_size,d4
 	ELSE
@@ -2436,7 +2542,6 @@ blind_fader_in_loop1
 	MOVEF.W	bf_lamella_height-1,d6
 blind_fader_in_loop2
 	move.w	(a0,d1.w*2),d0		; register address (NOOP or BPL1DAT)
-	addq.w	#bf_step1,d1		; next entry
 	IFNE \1_size1
 		move.w	d0,(a1)		; register address
 		add.l	d4,a1		; next line
@@ -2446,11 +2551,18 @@ blind_fader_in_loop2
 		add.l	d4,a2		; next line
 	ENDC
 	move.w	d0,(a4)			; register address
-	and.w	d3,d1			; remove overflow
+	addq.w	#bf_step1,d1		; next entry
 	add.l	d4,a4			; next line
+	cmp.w	d3,d1			; overflow ?
+	blt.s	blind_fader_in_skip3
+	sub.w	d3,d1			; reset table start
+blind_fader_in_skip3
 	dbf	d6,blind_fader_in_loop2
 	addq.w	#bf_step2,d2		; increase table start
-	and.w	d3,d2			; remove overflow
+	cmp.w	d3,d2			; overflow ?
+	blt.s	blind_fader_in_skip4
+	sub.w	d3,d2			; reset table start
+blind_fader_in_skip4
 	dbf	d7,blind_fader_in_loop1
 blind_fader_in_quit
 	move.l	(a7)+,a4
@@ -2464,8 +2576,6 @@ FX_BLIND_FADER_OUT		MACRO
 ; \2 STRING:	Extension offset (optional)
 ; \3 STRING:	Extension size (optional)
 ; \4 STRING:	Label of a subroutine called when finished (optional)
-; Result
-; no return value
 ; Global refererence
 ; bf_lamellas_number
 ; bf_lamella_height
@@ -2480,12 +2590,15 @@ FX_BLIND_FADER_OUT		MACRO
 ; _display
 ; _extension1_entry+_ext1_BPL1DAT
 ; _extension1_size
-	IFC "","\1"
-		FAIL Macro FX_BLIND_FADER_OUT: Copperlist label prefix missing
-	ENDC
-
+; Result
+; no return value
 	CNOP 0,4
 blind_fader_out
+	IFC "","\1"
+		FAIL Macro FX_BLIND_FADER_OUT: Copperlist label prefix missing
+		MEXIT
+	ENDC
+
 	move.l	a4,-(a7)
 	tst.w	bfo_active(a3)
 	bne.s	blind_fader_out_quit
@@ -2504,8 +2617,8 @@ blind_fader_out
 blind_fader_out_skip1
 	move.w	d0,bf_registers_table_start(a3)
 blind_fader_out_skip2
-	MOVEF.W	bf_registers_table_length-1,d3 ; overflow
-	MOVEF.L cl2_extension1_size,d4
+	MOVEF.W	bf_registers_table_length,d3 ; overflow
+	MOVEF.L \1_extension1_size,d4
 	lea	bf_registers_table(pc),a0
 	IFC "","\3"
 		MOVEF.L \1_extension1_size,d4
@@ -2541,7 +2654,6 @@ blind_fader_out_loop1
 	MOVEF.W	bf_lamella_height-1,d6
 blind_fader_out_loop2
 	move.w	(a0,d1.w*2),d0		; register address (NOOP or BPL1DAT)
-	addq.w	#bf_step1,d1		; next entry
 	IFNE \1_size1
 		move.w	d0,(a1)		; register address
 		add.l	d4,a1		; next line
@@ -2551,11 +2663,18 @@ blind_fader_out_loop2
 		add.l	d4,a2		; next line
 	ENDC
 	move.w	d0,(a4)			; register address
-	and.w	d3,d1			; remove overflow
+	addq.w	#bf_step1,d1		; next entry
 	add.l	d4,a4			; next line
+	cmp.w	d3,d1			; overflow ?
+	blt.s	blind_fader_out_skip3
+	sub.w	d3,d1			; reset table start
+blind_fader_out_skip3
 	dbf	d6,blind_fader_out_loop2
 	addq.w	#bf_step2,d2		; increase table start
-	and.w	d3,d2			; remove overflow
+	cmp.w	d3,d2			; overflow ?
+	blt.s	blind_fader_out_skip4
+	sub.w	d3,d2			; reset table start
+blind_fader_out_skip4
 	dbf	d7,blind_fader_out_loop1
 blind_fader_out_quit
 	move.l	(a7)+,a4

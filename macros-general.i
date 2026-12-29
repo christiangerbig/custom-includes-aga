@@ -107,12 +107,15 @@ MOVEF				MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro MOVEF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro MOVEF: Source value missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MOVEF: Target missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -167,20 +170,23 @@ ADDF				MACRO
 ; Input
 ; \0 STRING:	["B", "W", "L"] size
 ; \1 NUMBER:	8/16 bit source value
-; \2 STRING:	Target
+; \2 STRING:	Destination
 ; Result
 ; no return value
 	IFC "","\0"
 		FAIL Macro ADDF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro ADDF: Source missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro ADDF: Destination missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -240,20 +246,23 @@ SUBF				MACRO
 ; Input
 ; \0 STRING:	["B", "W", "L"] size
 ; \1 NUMBER:	8/16 bit source value
-; \2 STRING:	Target
+; \2 STRING:	Destination
 ; Result
 ; no return value
 	IFC "","\0"
 		FAIL Macro SUBF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro SUBF: Source missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		MEXIT
 	ENDC
 	IFC "","\2"
-		FAIL Macro SUBF: Target missing
+		FAIL Macro SUBF: Destination missing
+		MEXIT
 	ENDC
 
 	IFC "B","\0"
@@ -307,15 +316,19 @@ MULUF				MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro MULUF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro MULUF: Factor missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		FAIL Macro MULUF: Factor is 0
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MULUF: Product missing
+		MEXIT
 	ENDC
 
 	IFEQ (\1)-2			; *2
@@ -1206,14 +1219,18 @@ MULSF				MACRO
 ; \2 NUMBER:	Product
 ; \3 STRING:	Scratch register (optional)
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro MULSF: Factor missing
+		MEXIT
 	ENDC
 	IFEQ \1
 		FAIL Macro MULSF: Factor is 0
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro MULSF: Product missing
+		MEXIT
 	ENDC
 
 	ext.l	\2
@@ -1231,12 +1248,15 @@ DIVUF				MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro DIVUF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro DIVUF: Divsor missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro DIVUF: Divident missing
+		MEXIT
 	ENDC
 
 	moveq	#-1,\3			; counter for result
@@ -1256,12 +1276,15 @@ CMPF				MACRO
 ; no return value
 	IFC "","\0"
 		FAIL Macro CMPF: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro CMPF: Source missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CMPF: Target missing
+		MEXIT
 	ENDC
 
 	IFEQ \1
@@ -1283,9 +1306,11 @@ CPU_LOAD_COLORMAP_HIGH		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CPU_LOAD_COLORMAP_HIGH: 1st colour register offset missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CPU_LOAD_COLORMAP_HIGH: Number of colours missing
+		MEXIT
 	ENDC
 
 	lea		(\1)-DMACONR(a6),a0 ; 1st colour register
@@ -1308,9 +1333,11 @@ CPU_LOAD_COLORMAP_LOW		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CPU_LOAD_COLORMAP_LOW: 1st colour register offset missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro CPU_LOAD_COLORMAP_LOW: Number of colours missing
+		MEXIT
 	ENDC
 
 	lea		(\1)-DMACONR(a6),a0 ; 1st colour register
@@ -1328,15 +1355,19 @@ RGB8_TO_RGB4_HIGH		MACRO
 ; \2 LONGWORD:	Scratch register
 ; \3 STRING:	Color high mask
 ; Result
+; no return value
 ; \1 WORD:	RGB4 high
 	IFC "","\1"
 		FAIL Macro RGB8_TO_RGB4_HIGH: RGB8 value missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro RGB8_TO_RGB4_HIGH: Scratch register missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro RGB8_TO_RGB4_HIGH: Color high mask missing
+		MEXIT
 	ENDC
 
 	lsr.l	#4,\1			; RrGgB
@@ -1355,15 +1386,18 @@ RGB8_TO_RGB4_LOW		MACRO
 ; \2 BYTE:	Scratch register
 ; \3 STRING:	Color low mask
 ; Result
-; \1 WORD:	Return RGB4 low
+; \1 WORD:	RGB4 low
 	IFC "","\1"
 		FAIL Macro RGB8_TO_RGB4_LOW: RGB8 value missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro RGB8_TO_RGB4_LOW: Scratch register missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro RGB8_TO_RGB4_LOW: Color low mask missing
+		MEXIT
 	ENDC
 
 	and.w	\3,\1			; g0b
@@ -1383,9 +1417,11 @@ RGB8_TO_RGB8_HIGH_LOW		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro RGB8_TO_RGB8_HIGH_LOW: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro RGB8_TO_RGB8_HIGH_LOW: Number of entries missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1419,15 +1455,17 @@ INIT_CHARS_OFFSETS MACRO
 ; _ascii_end
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_chars_offsets
 	IFC "","\0"
 		FAIL Macro INIT_CHARS_OFFSETS: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_OFFSETS: Labels prefix missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_chars_offsets
 	IFC "W","\0"
 		moveq	#0,d0		; 1st character image x offset
 		moveq	#\1_image_plane_width,d1 ; last character image x offset
@@ -1481,15 +1519,17 @@ INIT_CHARS_X_POSITIONS	MACRO
 ; _text_chars_number
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_chars_x_positions
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_X_POSITIONS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_CHARS_X_POSITIONS: Pixel resolution missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_chars_x_positions
 	moveq	#0,d0			; 1st x
 	IFC "LORES","\2"
 		moveq	#\1_text_char_x_size,d1 ; next character image
@@ -1536,12 +1576,13 @@ INIT_CHARS_Y_POSITIONS		MACRO
 ; _text_chars_number
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_chars_y_positions
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_Y_POSITIONS: Labels prefix missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_chars_y_positions
 	moveq	#0,d0			; 1st y
 	moveq	#\1_text_char_y_size,d1 ; next chracter image
 	lea	\1_chars_y_positions(pc),a0
@@ -1571,6 +1612,7 @@ INIT_CHARS_IMAGES		MACRO
 \1_init_chars_images
 	IFC "","\1"
 		FAIL Macro INIT_CHARS_IMAGES: Labels prefix missing
+		MEXIT
 	ENDC
 
 	lea	\1_chars_image_pointers(pc),a2
@@ -1607,9 +1649,11 @@ GET_NEW_CHAR_IMAGE		MACRO
 ; d0.l	Character image
 	IFC "","\0"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro GET_NEW_CHAR_IMAGE: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -1763,6 +1807,7 @@ CPU_SELECT_COLOR_HIGH_BANK	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CPU_SELECT_COLOR_HIGH_BANK: Color bank missing
+		MEXIT
 	ENDC
 
 	IFC "","\2"
@@ -1790,6 +1835,7 @@ CPU_SELECT_COLOR_LOW_BANK	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro CPU_SELECT_COLOR_LOW_BANK: Color bank missing
+		MEXIT
 	ENDC
 
 	IFC "","\2"
@@ -1877,27 +1923,33 @@ INIT_MIRROR_BPLAM_TABLE		MACRO
 ; bplcon4_bits
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_mirror_bplam_table
 	IFC "","\0"
 		FAIL Macro MIRROR_bplam_table: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro MIRROR_bplam_table: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_MIRROR_bplam_table: Number of colour gradients missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_MIRROR_bplam_table: Number of sections per colour gradient missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_MIRROR_bplam_table: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\7"
 		FAIL Macro INIT_MIRROR_bplam_table: Pointer base missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_mirror_bplam_table
 	IFC "pc","\7"
 		lea	\1_\6(\7),a0	; BPLAM table
 	ENDC
@@ -1982,33 +2034,41 @@ INIT_NESTED_MIRROR_BPLAM_TABLE	MACRO
 ; bplcon4_bits
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_nested_mirror_bplam_table
 	IFC "","\0"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Labels prefix missing
-	ENDC
+		MEXIT
+	NDC
 	IFC "","\2"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: First BPLAM value missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Next BPLAM value missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of colour gradients missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Number of sections per colour gradient missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: BPLAM table missing
+		MEXIT
 	ENDC
 	IFC "","\7"
 		FAIL Macro INIT_NESTED_MIRROR_bplam_table: Pointer base missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_nested_mirror_bplam_table
 	IFC "pc","\7"
 		lea	\1_\6(\7),a1	; BPLAM table
 	ENDC
@@ -2087,24 +2147,29 @@ INIT_BPLAM_TABLE		MACRO
 ; \8 LONGWORD:		Offset next BPLAM value (optional)
 ; Result
 ; d0.w	Last BPLAM value
-	CNOP 0,4
-\1_init_bplam_table
 	IFC "","\0"
 		FAIL Macro INIT_bplam_table: Size missing
+		MEXIT
 	ENDC
 	IFC "","\1"
 		FAIL Macro INIT_bplam_table: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_bplam_table: First BPLAM value missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_bplam_table: Next BPLAM value missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_bplam_table: Number of sections per colour gradient missing
+		EXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_bplam_table
 	IFC "B","\0"
 		IFC "pc","\6"
 			lea	\1_\5(\6),a0 ; BPLAM table
@@ -2183,12 +2248,15 @@ INIT_COLOR_GRADIENT_RGB8	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro INIT_COLOR_GRADIENT_RGB8: RGB8 start missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_COLOR_GRADIENT_RGB8: RGB8 end missing
-	ENDC					
+		MEXIT
+	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_COLOR_GRADIENT_RGB8: Number of colour values missing
+		MEXIT
 	ENDC
 
 	move.l	#\1,d0			; RGB8 start
@@ -2231,12 +2299,15 @@ INIT_COLOR_GRADIENTS_RGB8	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of colours missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of lines missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_COLOR_GRADIENTS_GROUP_RGB8: Number of sections missing
+		MEXIT
 	ENDC
 
 	IFNC "","\5"
@@ -2293,6 +2364,7 @@ COPY_IMAGE_TO_BITPLANE		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COPY_IMAGE_TO_BITPLANE: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2360,9 +2432,11 @@ INIT_DISPLAY_PATTERN		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro INIT_DISPLAY_PATTERN: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_DISPLAY_PATTERN: Column width missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2435,12 +2509,15 @@ GET_SINE_BARS_YZ_COORDINATES	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Sine table length missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro GET_SINE_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2562,14 +2639,18 @@ GET_TWISTED_BARS_YZ_COORDINATES	MACRO
 ; _y_radius
 ; _y_angle_step
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Sine table length missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro GET_TWISTED_BARS_YZ_COORDINATES: Multiplier y offset in copperlist missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2680,6 +2761,7 @@ RGB8_COLOR_FADER		MACRO
 ; d0.w	Colours counter
 	IFC "","\1"
 		FAIL Macro RGB8_COLOR_FADER: Labels prefix missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2793,18 +2875,23 @@ COPY_RGB8_COLORS_TO_COPPERLIST	MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Color table prefix missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Copperlist prefix missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist colour high missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro COPY_RGB8_COLORS_TO_COPPERLIST: Offset in copperlist colour low missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -2975,12 +3062,15 @@ INIT_CUSTOM_ERROR_ENTRY		MACRO
 ; no return value
 	IFC "","\1"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error number missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error text missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_CUSTOM_ERROR_ENTRY: Error text length missing
+		MEXIT
 	ENDC
 
 	moveq	#\1-1,d0
@@ -3002,27 +3092,33 @@ INIT_MIRROR_COLOR_TABLE		MACRO
 ; \6 STRING:		["pc", "a3"] pointer base for destination
 ; Result
 ; no return value
-	CNOP 0,4
-\1_init_mirror_color_table
 	IFC "","\1"
 		FAIL Macro MIRROR_COLOR_TABLE: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour gradients missing
+		MEXIT
 	ENDC
 	IFC "","\3"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Number of colour segments missing
+		MEXIT
 	ENDC
 	IFC "","\4"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Source colour table missing
+		MEXIT
 	ENDC
 	IFC "","\5"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Destination colour table missing
+		MEXIT
 	ENDC
 	IFC "","\6"
 		FAIL Macro INIT_MIRROR_COLOR_TABLE: Pointer base for destination missing
+		MEXIT
 	ENDC
 
+	CNOP 0,4
+\1_init_mirror_color_table
 	lea	\4(pc),a0		; source: colour table
 	IFC "pc","\6"
 		lea	\1_\5(\6),a1	; destination: colour table

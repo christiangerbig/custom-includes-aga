@@ -7,9 +7,11 @@ DUALPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro DUALPF_SOFTSCROLL_64PIXEL_LORES: PF1 x shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro DUALPF_SOFTSCROLL_64PIXEL_LORES: PF1 y shift missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -44,9 +46,11 @@ PF_SOFTSCROLL_8PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_LORES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -73,9 +77,11 @@ PF_SOFTSCROLL_16PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_LORES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -100,9 +106,11 @@ PF_SOFTSCROLL_64PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_64PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_64PIXEL_LORES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -128,7 +136,9 @@ ODDPF_SOFTSCROLL_16PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro ODDPF_SOFTSCROLL_16PIXEL_LORES: PF1 x shift missing
+		MEXIT
 	ENDC
+
 	IFC "","\2"
 		and.w	#$003f,\1	; -- -- -- -- -- -- -- -- -- -- H5 H4 H3 H2 H1 H0
 	ELSE
@@ -148,6 +158,7 @@ ODDPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro ODDPF_SOFTSCROLL_64PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 
 	IFC "","\2"
@@ -170,6 +181,7 @@ EVENPF_SOFTSCROLL_16PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro EVENPF_SOFTSCROLL_16PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 
 	IFC "","\2"
@@ -192,6 +204,7 @@ EVENPF_SOFTSCROLL_64PIXEL_LORES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro EVENPF_SOFTSCROLL_64PIXEL_LORES: X shift missing
+		MEXIT
 	ENDC
 
 	IFC "","\2"
@@ -216,9 +229,11 @@ PF_SOFTSCROLL_8PIXEL_HIRES	MACRO
 ; \1 WORD:	BPLCON2 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_HIRES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_HIRES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -245,9 +260,11 @@ PF_SOFTSCROLL_16PIXEL_HIRES	MACRO
 ; \1 WORD:	BPLCON1 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_HIRES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_HIRES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -273,9 +290,11 @@ PF_SOFTSCROLL_8PIXEL_SHIRES	MACRO
 ; \1 WORD:	BPLCON2 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_SHIRES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_8PIXEL_SHIRES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -302,9 +321,11 @@ PF_SOFTSCROLL_16PIXEL_SHIRES	MACRO
 ; \1 WORD:	BPLCON2 soft scroll
 	IFC "","\1"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_SHIRES: X shift missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro PF_SOFTSCROLL_16PIXEL_SHIRES: Scratch register missing
+		MEXIT
 	ENDC
 
 	IFC "","\3"
@@ -330,11 +351,14 @@ SWAP_PLAYFIELD_BUFFERS		MACRO
 ; _construction2
 ; _display
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SWAP_PLAYFIELDS: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SWAP_PLAYFIELDS: Number of playfields missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -365,11 +389,14 @@ SET_PLAYFIELD			MACRO
 ; cl1_display
 ; cl1_BPL1PTH
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SET_PLAYFIELD: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_PLAYFIELD: Playfield depth missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
@@ -409,11 +436,14 @@ SET_DUAL_PLAYFIELD		MACRO
 ; Global reference
 ; _display
 ; Result
+; no return value
 	IFC "","\1"
 		FAIL Macro SET_DUAL_PLAYFIELD: Labels prefix missing
+		MEXIT
 	ENDC
 	IFC "","\2"
 		FAIL Macro SET_DUAL_PLAYFIELD: Playfield depth missing
+		MEXIT
 	ENDC
 
 	CNOP 0,4
