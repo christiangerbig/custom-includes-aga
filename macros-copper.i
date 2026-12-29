@@ -2360,7 +2360,7 @@ FX_BLIND_FADER_IN		MACRO
 ; \1 STRING:	["cl1", "cl2"] copperlist label prefix
 ; \2 STRING:	Extension offset (optional)
 ; \3 STRING:	Extension size (optional)
-; \4 STRING:	Trigger a variable to true when finished (optional)
+; \4 STRING:	Label of a subroutine called when finished (optional)
 ; Result
 ; no return value
 ; Global refererence
@@ -2390,13 +2390,17 @@ blind_fader_in
 	move.w	d2,d0
 	addq.w	#bf_speed,d0		; increase table start
 	cmp.w	#bf_registers_table_length/2,d0 ; overflow ?
-	ble.s	blind_fader_in_skip
+	ble.s	blind_fader_in_skip1
 	move.w	#FALSE,bfi_active(a3)
 	IFNC "","\4"
-		clr.w	\4(a3)		; trigger a variable to true state
+		move.l	d2,-(a7)
+		bsr	\4		; call subroutine
+		move.l	(a7)+,d2
 	ENDC
-blind_fader_in_skip
+	bra.s	blind_fader_in_skip2
+blind_fader_in_skip1
 	move.w	d0,bf_registers_table_start(a3)
+blind_fader_in_skip2
 	MOVEF.W	bf_registers_table_length-1,d3 ; overflow
 	IFC "","\3"
 		MOVEF.L \1_extension1_size,d4
