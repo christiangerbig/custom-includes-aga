@@ -382,7 +382,7 @@ COP_INIT_SPRITE_POINTERS	MACRO
 \1_init_sprite_pointers_loop
 	move.w	d0,(a0)			; SPRxPTH/L
 	addq.w	#WORD_SIZE,d0		; next register
-	addq.w	#LONGWORD_SIZE,a0
+	addq.w	#LONGWORD_SIZE,a0	; next sprite pointer
 	dbf	d7,\1_init_sprite_pointers_loop
 	rts
 	ENDM
@@ -424,7 +424,7 @@ COP_SET_SPRITE_POINTERS		MACRO
 	moveq	#\3-1,d7		; number of sprites
 \1_set_sprite_pointers_loop
 	move.w	(a0)+,(a1)		; SPRxPTH
-	addq.w	#QUADWORD_SIZE,a1
+	addq.w	#QUADWORD_SIZE,a1	; next sprite pointer
 	move.w	(a0)+,LONGWORD_SIZE-QUADWORD_SIZE(a1) ; SPRxPTL
 	dbf	d7,\1_set_sprite_pointers_loop
 	rts
@@ -438,7 +438,7 @@ COP_SELECT_COLOR_HIGH_BANK	MACRO
 ; Result
 ; no return value
 	IFC "","\1"
-		FAIL Macro COP_SELECT_COLOR_HIGH_BANK MACRO: Color bank number missing
+		FAIL Macro COP_SELECT_COLOR_HIGH_BANK MACRO: Colour bank number missing
 		MEXIT
 	ENDC
 
@@ -458,7 +458,7 @@ COP_SELECT_COLOR_LOW_BANK	MACRO
 ; Result
 ; no return value
 	IFC "","\1"
-		FAIL Macro COP_SELECT_COLOR_LOW_BANK MACRO: Color bank number missing
+		FAIL Macro COP_SELECT_COLOR_LOW_BANK MACRO: Colour bank number missing
 		MEXIT
 	ENDC
 
@@ -916,7 +916,7 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 		MEXIT
 	ENDC
 	IFC "","\3"
-		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY:  base missing
+		FAIL Macro CONVERT_IMAGE_TO_RGB4_CHUNKY: Pointer base missing
 		MEXIT
 	ENDC
 
@@ -934,39 +934,39 @@ CONVERT_IMAGE_TO_RGB4_CHUNKY	MACRO
 	moveq	#16,d1			; colour 16
 	MOVEF.W	\1_image_y_size-1,d7
 \1_convert_image_data_loop1
-	moveq	#\1_image_plane_width-1,d6
+	MOVEF.W	\1_image_plane_width-1,d6
 \1_convert_image_data_loop2
-	moveq	#8-1,d5			; number of bits in byte
+	moveq	#BYTE_BITS-1,d5
 \1_convert_image_data_loop3
-	moveq	#0,d0			; colour 00
+	moveq	#0,d0			; start colour 00
 	IFGE \1_image_depth-1
 		btst	d5,(a0)
 		beq.s	\1_convert_image_data_skip1
-		addq.w	#1,d0		; increase colour number
+		addq.w	#1,d0		; next colour number
 \1_convert_image_data_skip1
 	ENDC
 	IFGE \1_image_depth-2
 		btst	d5,\1_image_plane_width*1(a0)
 		beq.s	\1_convert_image_data_skip2
-		addq.w	#2,d0		; increase colour number
+		addq.w	#2,d0		; next colour number
 \1_convert_image_data_skip2
 	ENDC
 	IFGE \1_image_depth-3
 		btst	d5,\1_image_plane_width*2(a0)
 		beq.s	\1_convert_image_data_skip3
-		addq.w	#4,d0		; increase colour number
+		addq.w	#4,d0		; next colour number
 \1_convert_image_data_skip3
 	ENDC
 	IFGE \1_image_depth-4
 		btst	d5,\1_image_plane_width*3(a0)
 		beq.s	\1_convert_image_data_skip4
-		addq.w	#8,d0		; increase colour number
+		addq.w	#8,d0		; next colour number
 \1_convert_image_data_skip4
 	ENDC
 	IFEQ \1_image_depth-5
 		btst	d5,\1_image_plane_width*4(a0)
 		beq.s	\1_convert_image_data_skip5
-		add.w	d1,d0		; increase colour number
+		add.w	d1,d0		; next colour number
 \1_convert_image_data_skip5
 	ENDC
 	move.w	(a1,d0.l*2),(a2)+	; RGB4
@@ -1002,7 +1002,7 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 		MEXIT
 	ENDC
 	IFC "","\3"
-		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY:  base missing
+		FAIL Macro CONVERT_IMAGE_TO_HAM6_CHUNKY: Pointer base missing
 		MEXIT
 	ENDC
 
@@ -1019,39 +1019,39 @@ CONVERT_IMAGE_TO_HAM6_CHUNKY	MACRO
 	move.w	#16,a4			; colour 16
 	move.w	#32,a5			; colour 32
 	move.w	#\1_image_plane_width*(\1_image_depth-1),a6
-	moveq	#$30,d3
+	MOVEF.W	$30,d3			; mask for bits 4..5
 	moveq	#MASK_NIBBLE_LOW,d4
 	MOVEF.W	\1_image_y_size-1,d7
 \1_convert_image_data_loop1
 	moveq	#0,d2
 	moveq	#\1_image_plane_width-1,d6
 \1_convert_image_data_loop2
-	moveq	#8-1,d5			; number of bits in byte
+	moveq	#BYTE_BITS-1,d5
 \1_convert_image_data_loop3
-	moveq	#0,d0			; colour 00
+	moveq	#0,d0			; start colour 00
 	btst	d5,(a0)
 	beq.s	\1_convert_image_data_skip1
-	addq.w	#1,d0			; increase colour number
+	addq.w	#1,d0			; next colour number
 \1_convert_image_data_skip1
 	btst	d5,\1_image_plane_width*1(a0)
 	beq.s	\1_convert_image_data_skip2
-	addq.w	#2,d0			; increase colour number
+	addq.w	#2,d0			; next colour number
 \1_convert_image_data_skip2
 	btst	d5,\1_image_plane_width*2(a0)
 	beq.s	\1_convert_image_data_skip3
-	addq.w	#4,d0			; increase colour number
+	addq.w	#4,d0			; next colour number
 \1_convert_image_data_skip3
 	btst	d5,\1_image_plane_width*3(a0)
 	beq.s	\1_convert_image_data_skip4
-	addq.w	#8,d0			; increase colour number
+	addq.w	#8,d0			; next colour number
 \1_convert_image_data_skip4
 	btst	d5,\1_image_plane_width*4(a0)
 	beq.s	\1_convert_image_data_skip5
-	add.w	a4,d0			; increase colour number
+	add.w	a4,d0			; next colour number
 \1_convert_image_data_skip5
 	btst	d5,\1_image_plane_width*5(a0)
 	beq.s	\1_convert_image_data_skip6
-	add.w	a5,d0			; increase colour number
+	add.w	a5,d0			; next colour number
 \1_convert_image_data_skip6
 	move.l	d0,d1			; colour number
 	and.b	d3,d1			; bit 4 or 5 set ?
@@ -1142,53 +1142,53 @@ CONVERT_IMAGE_TO_RGB8_CHUNKY	MACRO
 \1_convert_image_loop2
 	moveq	#8-1,d5			; number of bits in byte
 \1_convert_image_loop3
-	moveq	#0,d0			; colour 00
+	moveq	#0,d0			; start colour 00
 	IFGE \1_image_depth-1
 		btst	d5,(a0)
 		beq.s	\1_convert_image_skip1
-		addq.w	#1,d0		; increase colour number
+		addq.w	#1,d0		; next colour number
 \1_convert_image_skip1
 	ENDC
 	IFGE \1_image_depth-2
 		btst	5,\1_image_plane_width*1(a0)
 		beq.s	\1_convert_image_skip2
-		addq.w	#2,d0		; increase colour number
+		addq.w	#2,d0		; next colour number
 \1_convert_image_skip2
 	ENDC
 	IFGE \1_image_depth-3
 		btst	d5,\1_image_plane_width*2(a0)
 		beq.s	\1_convert_image_skip3
-		addq.w	#4,d0		; increase colour number
+		addq.w	#4,d0		; next colour number
 \1_convert_image_skip3
 	ENDC
 	IFGE \1_image_depth-4
 		btst	d5,\1_image_plane_width*3(a0)
 		beq.s	\1_convert_image_skip4
-		addq.w	#8,d0		; increase colour number
+		addq.w	#8,d0		; next colour number
 \1_convert_image_skip4
 	ENDC
 	IFGE \1_image_depth-5
 		btst	d5,\1_image_plane_width*4(a0)
 		beq.s	\1_convert_image_skip5
-		add.w	d3,d0		; increase colour number
+		add.w	d3,d0		; next colour number
 \1_convert_image_skip5
 	ENDC
 	IFGE \1_image_depth-6
 		btst	d5,\1_image_plane_width*5(a0)
 		beq.s	\1_convert_image_skip6
-		add.w	a4,d0		; increase colour number
+		add.w	a4,d0		; next colour number
 \1_convert_image_skip6
 	ENDC
 	IFGE \1_image_depth-7
 		btst	d5,\1_image_plane_width*6(a0)
 		beq.s	\1_convert_image_skip7
-		add.w	a5,d0		; increase colour number
+		add.w	a5,d0		; next colour number
 \1_convert_image_skip7
 	ENDC
 	IFEQ \1_image_depth-8
 		btst	d5,\1_image_plane_width*7(a0)
 		beq.s	\1_convert_image_skip8
-		add.w	a6,d0		; increase colour number
+		add.w	a6,d0		; next colour number
 \1_convert_image_skip8
 	ENDC
 	move.l	(a1,d0.l*4),d0		; RGB8
@@ -1231,7 +1231,7 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 		MEXIT
 	ENDC
 	IFC "","\3"
-		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY:  base missing
+		FAIL Macro CONVERT_IMAGE_TO_HAM8_CHUNKY: Pointer base missing
 		MEXIT
 	ENDC
 
@@ -1255,43 +1255,43 @@ CONVERT_IMAGE_TO_HAM8_CHUNKY	MACRO
 	move.w	#\1_image_plane_width*(\1_image_depth-1),a7
 	MOVEF.W	\1_image_y_size-1,d7
 \1_translate_image_data_loop1
-	moveq	#0,d2			; colour 00
+	moveq	#0,d2
 	moveq	#\1_image_plane_width-1,d6
 \1_translate_image_data_loop2
-	moveq	#8-1,d5			; number of bits in byte
+	moveq	#BYTE_BITS-1,d5
 \1_translate_image_data_loop3
-	moveq	#0,d0			; colour 00
+	moveq	#0,d0			; start colour 00
 	btst	d5,(a0)
 	beq.s	\1_translate_image_data_skip1
-	addq.w	#1,d0			; increase colour number
+	addq.w	#1,d0			; next colour number
 \1_translate_image_data_skip1
 	btst	d5,\1_image_plane_width*1(a0)
 	beq.s	\1_translate_image_data_skip2
-	addq.w	#2,d0			; increase colour number
+	addq.w	#2,d0			; next colour number
 \1_translate_image_data_skip2
 	btst	d5,\1_image_plane_width*2(a0)
 	beq.s	\1_translate_image_data_skip3
-	addq.w	#4,d0			; increase colour number
+	addq.w	#4,d0			; next colour number
 \1_translate_image_data_skip3
 	btst	d5,\1_image_plane_width*3(a0)
 	beq.s	\1_translate_image_data_skip4
-	addq.w	#8,d0			; increase colour number
+	addq.w	#8,d0			; next colour number
 \1_translate_image_data_skip4
 	btst	d5,\1_image_plane_width*4(a0)
 	beq.s	\1_translate_image_data_skip5
-	add.w	a3,d0			; increase colour number
+	add.w	a3,d0			; next colour number
 \1_translate_image_data_skip5
 	btst	d5,\1_image_plane_width*5(a0)
 	beq.s	\1_translate_image_data_skip6
-	add.w	a4,d0			; increase colour number
+	add.w	a4,d0			; next colour number
 \1_translate_image_data_skip6
 	btst	d5,\1_image_plane_width*6(a0)
 	beq.s	\1_translate_image_data_skip7
-	add.w	a5,d0			; increase colour number
+	add.w	a5,d0			; next colour number
 \1_translate_image_data_skip1
 	btst	d5,\1_image_plane_width*7(a0)
 	beq.s	\1_translate_image_data_skip8
-	add.w	a6,d0			; increase colour number
+	add.w	a6,d0			; next colour number
 \1_translate_image_data_skip8
 	move.l	d0,d1			; colour number
 	and.b	d3,d1			; bit 6 or 7 set ?
@@ -1397,9 +1397,9 @@ CONVERT_IMAGE_TO_BPLCON4_CHUNKY	MACRO
 	ENDC
 	MOVEF.W	\1_image_y_size-1,d7
 \1_translate_image_data_loop1
-	moveq	#\1_image_plane_width-1,d6
+	MOVEF.W	\1_image_plane_width-1,d6
 \1_translate_image_data_loop2
-	moveq	#8-1,d5			; number of bits in byte
+	moveq	#BYTE_BITS-1,d5
 \1_translate_image_data_loop3
 	IFC "","\4"
 		moveq	#0,d0		; start BPLAM
@@ -1409,49 +1409,49 @@ CONVERT_IMAGE_TO_BPLCON4_CHUNKY	MACRO
 	IFGE \1_image_depth-1
 		btst	d5,(a0)
 		beq.s	\1_translate_image_data_skip1
-		addq.w	#1,d0		; increase BPLAM
+		addq.w	#1,d0		; next BPLAM
 \1_translate_image_data_skip1
 	ENDC
 	IFGE \1_image_depth-2
 		btst	d5,\1_image_plane_width*1(a0)
 		beq.s	\1_translate_image_data_skip2
-		addq.w	#2,d0		; increase BPLAM
+		addq.w	#2,d0		; next BPLAM
 \1_translate_image_data_skip2
 	ENDC
 	IFGE \1_image_depth-3
 		btst	d5,\1_image_plane_width*2(a0)
 		beq.s	\1_translate_image_data_skip3
-		addq.w	#4,d0		; increase BPLAM
+		addq.w	#4,d0		; next BPLAM
 \1_translate_image_data_skip3
 	ENDC
 	IFGE \1_image_depth-4
 		btst	d5,\1_image_plane_width*3(a0)
 		beq.s	\1_translate_image_data_skip4
-		addq.w	#8,d0		; increase BPLAM
+		addq.w	#8,d0		; next BPLAM
 \1_translate_image_data_skip4
 	ENDC
 	IFGE \1_image_depth-5
 		btst	d5,\1_image_plane_width*4(a0)
 		beq.s	\1_translate_image_data_skip5
-		add.w	d1,d0		; increase BPLAM
+		add.w	d1,d0		; next BPLAM
 \1_translate_image_data_skip5
 	ENDC
 	IFGE \1_image_depth-6
 		btst	d5,\1_image_plane_width*5(a0)
 		beq.s	\1_translate_image_data_skip6
-		add.w	d2,d0		; increase BPLAM
+		add.w	d2,d0		; next BPLAM
 \1_translate_image_data_skip6
 	ENDC
 	IFGE \1_image_depth-7
 		btst	d5,\1_image_plane_width*6(a0)
 		beq.s	\1_translate_image_data_skip7
-		add.w	d3,d0		; increase BPLAM
+		add.w	d3,d0		; next BPLAM
 \1_translate_image_data_skip7
 	ENDC
 	IFEQ \1_image_depth-8
 		btst	d5,\1_image_plane_width*7(a0)
 		beq.s	\1_translate_image_data_skip8
-		add.w	d4,d0		; increase BPLAM
+		add.w	d4,d0		; next BPLAM
 \1_translate_image_data_skip8
 	ENDC
 	IFC "B","\0"
@@ -1545,7 +1545,7 @@ CLEAR_COLOR00_SCREEN		MACRO
 ; Global reference
 ; color00_high_bits
 ; color00_low_bits
-; \1_clear_y_size
+; _clear_y_size
 ; Result
 ; no return value
 	IFC "","\1"
@@ -1579,8 +1579,8 @@ CLEAR_COLOR00_SCREEN		MACRO
 		ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_COLOR00_high+WORD_SIZE,a0
 		MOVEF.W	(\1_clear_y_size/WORD_BITS)-1,d7
 \1_\2_clear_copperlist_loop
-		move.w	d0,(a0)		; COLOR00 high
-		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; COLOR00 low
+		move.w	d0,(a0)		; color high
+		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; color low
 		move.w	d0,\2_\4_size*1(a0)
 		move.w	d1,(\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high)+(\2_\4_size*1)(a0)
 		move.w	d0,\2_\4_size*2(a0)
@@ -1622,8 +1622,8 @@ CLEAR_COLOR00_SCREEN		MACRO
 		ADDF.W	\2_\4_entry+\2_ext\*RIGHT(\4,1)_COLOR00_high+WORD_SIZE,a0
 		MOVEF.W	(\1_clear_y_size/32)-1,d7
 \1_\2_clear_copperlist_loop
-		move.w	d0,(a0)		; COLOR00 high
-		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; COLOR00 low
+		move.w	d0,(a0)		; colour high
+		move.w	d1,\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high(a0) ; colour low
 		move.w	d0,\2_\4_size*1(a0)
 		move.w	d1,(\2_ext\*RIGHT(\4,1)_COLOR00_low-\2_ext\*RIGHT(\4,1)_COLOR00_high)+(\2_\4_size*1)(a0)
 		move.w	d0,\2_\4_size*2(a0)
@@ -1921,11 +1921,11 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 		MEXIT
 	ENDC
 	IFC "","\6"
-		FAIL Macro SET_TWISTED_BACKGROUND_BARS:  BPLAM table missing
+		FAIL Macro SET_TWISTED_BACKGROUND_BARS: BPLAM table missing
 		MEXIT
 	ENDC
 	IFC "","\7"
-		FAIL Macro SET_TWISTED_BACKGROUND_BARS:  base missing
+		FAIL Macro SET_TWISTED_BACKGROUND_BARS: Pointer base missing
 		MEXIT
 	ENDC
 
@@ -1959,13 +1959,13 @@ SET_TWISTED_BACKGROUND_BARS	MACRO
 	move.l	a5,a1			; BPLAM table
 	moveq	#\1_bars_number-1,d6
 \1_set_background_bars_loop2
-	move.l	(a0)+,d0	 	; low word: y, high word: z vector
+	move.l	(a0)+,d0	 	; high word: z vector, low word: y offset
 	bpl.s	\1_set_background_bars_skip1
 	add.l	d4,a1			; skip BPLAMs
 	bra	\1_set_background_bars_skip2
 	CNOP 0,4
 \1_set_background_bars_skip1
-	lea	(a2,d0.w*4),a4		; y offset in cl
+	lea	(a2,d0.w*4),a4		; add cl address
 	COPY_TWISTED_BAR.\0 \1,\2,\4,\5
 \1_set_background_bars_skip2
 	dbf	d6,\1_set_background_bars_loop2
@@ -2023,11 +2023,11 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 		MEXIT
 	ENDC
 	IFC "","\6"
-		FAIL Macro SET_TWISTED_FOREGROUND_BARS:  BPLAM table missing
+		FAIL Macro SET_TWISTED_FOREGROUND_BARS: BPLAM table missing
 		MEXIT
 	ENDC
 	IFC "","\7"
-		FAIL Macro SET_TWISTED_FOREGROUND_BARS:  base missing
+		FAIL Macro SET_TWISTED_FOREGROUND_BARS: Pointer base missing
 		MEXIT
 	ENDC
 
@@ -2055,19 +2055,19 @@ SET_TWISTED_FOREGROUND_BARS	MACRO
 	IFC "45","\9"
 		MOVEF.W	(\2_chunky_columns_number-1)-1,d7 ; number of columns
 	ELSE
-		moveq	#\2_chunky_columns_number-1,d7 ; number of columns
+		MOVEF.W	\2_chunky_columns_number-1,d7 ; number of columns
 	ENDC
 \1_set_foreground_bars_loop1
 	move.l	a5,a1			; BPLAM table
-	moveq	#\1_bars_number-1,d6
+	MOVEF.W	\1_bars_number-1,d6
 \1_set_foreground_bars_loop2
-	move.l	(a0)+,d0	 	; low word: y, high word: z vector
+	move.l	(a0)+,d0	 	; high word: z vector, low word: y offset
 	bmi.s	\1_set_foreground_bars_skip1
 	add.l	d4,a1			; skip BPLAMs
 	bra	\1_set_foreground_bars_skip2
 	CNOP 0,4
 \1_set_foreground_bars_skip1
-	lea	(a2,d0.w*4),a4		; y offset in cl
+	lea	(a2,d0.w*4),a4		; add cl address
 	COPY_TWISTED_BAR.\0 \1,\2,\4,\5
 \1_set_foreground_bars_skip2
 	dbf	d6,\1_set_foreground_bars_loop2
@@ -2231,7 +2231,7 @@ COPY_TWISTED_BAR		MACRO
 			move.b	d3,\2_\3_size*12(a4)
 			swap	d3
 			move.b	d3,\2_\3_size*14(a4)
-			movem.l	(a1)+,d0-d3 ; fetch 16 values
+			movem.l	(a1)+,d0-d3 ; fetch another 16 values
 			move.b	d0,\2_\3_size*19(a4)
 			swap	d0
 			move.b	d0,\2_\3_size*17(a4)
@@ -2260,7 +2260,7 @@ COPY_TWISTED_BAR		MACRO
 			move.b	d3,\2_\3_size*28(a4)
 			swap	d3
 			move.b	d3,\2_\3_size*30(a4)
-			movem.l	(a1)+,d0-d3 ; fetch 16 values
+			movem.l	(a1)+,d0-d3 ; fetch last 16 values
 			move.b	d0,\2_\3_size*35(a4)
 			swap	d0
 			move.b	d0,\2_\3_size*33(a4)
@@ -2306,7 +2306,7 @@ COPY_TWISTED_BAR		MACRO
 			move.w	d3,\2_\3_size*7(a4)
 			swap	d3
 			move.w	d3,\2_\3_size*6(a4)
-			movem.l	(a1),d0-d2 ; fetch 6 values
+			movem.l	(a1),d0-d2 ; last fetch 6 values
 			move.w	d0,\2_\3_size*9(a4)
 			swap	d0
 			move.w	d0,\2_\3_size*8(a4)
@@ -2331,7 +2331,7 @@ COPY_TWISTED_BAR		MACRO
 			move.w	d3,\2_\3_size*7(a4)
 			swap	d3
 			move.w	d3,\2_\3_size*6(a4)
-			movem.l	(a1),d0-d3 ; fetch 7 values
+			movem.l	(a1),d0-d3 ; fetch last 7 values
 			move.w	d0,\2_\3_size*9(a4)
 			swap	d0
 			move.w	d0,\2_\3_size*8(a4)

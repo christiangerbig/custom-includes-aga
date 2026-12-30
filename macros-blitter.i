@@ -25,7 +25,7 @@ GET_LINE_PARAMETERS		MACRO
 ; \2 STRING:	"AREAFILL" (optional)
 ; \3 STRING:	"COPPERUSE" (optional)
 ; \4 WORD:	Multiplicator y offset in playfield (optional)
-; \5 STRING:	Hook label for "AREAFILL" mode (optional)
+; \5 STRING:	Subroutine label for "AREAFILL" mode (optional)
 ; Global reference
 ; pf1_plane_width
 ; pf1_depth3
@@ -72,9 +72,9 @@ GET_LINE_PARAMETERS		MACRO
 \1_get_line_parameters_skip3
 	MULUF.W 4,d3			; 4*dy
 	move.w	d5,d0			; store octant
-	move.w	d3,d4			; 4*dy
+	move.w	d3,d4			; store 4*dy
 	swap	d4			; high word: 4*dy
-	MULUF.W	2,d2			; dx*2
+	MULUF.W	2,d2			; 2*dx
 	move.w	d3,d4			; low word: 4*dy
 	sub.w	d2,d3			; (4*dy)-(2*dx)
 	bpl.s	\1_get_line_parameters_skip4

@@ -1,4 +1,4 @@
-; Global labels
+; Global labels reference
 ;	SYS_TAKEN_OVER
 ;	COLOR_GRADIENT_RGB8
 
@@ -6,7 +6,7 @@
 ; Input
 ; d0.l	Memory block size
 ; Result
-; d0.l	 memory block or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_memory
 	move.l	#MEMF_CLEAR|MEMF_PUBLIC,d1
@@ -17,7 +17,7 @@ do_alloc_memory
 ; Input
 ; d0.l	Memory block size
 ; Result
-; d0.l	 memory block or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_chip_memory
 	move.l	#MEMF_CLEAR|MEMF_CHIP|MEMF_PUBLIC,d1
@@ -28,7 +28,7 @@ do_alloc_chip_memory
 ; Input
 ; d0.l	Memory block size
 ; Result
-; d0.l	 memory block or 0
+; d0.l	Memory block, otherwise 0
 	CNOP 0,4
 do_alloc_fast_memory
 	move.l	#MEMF_CLEAR|MEMF_FAST|MEMF_PUBLIC,d1
@@ -41,7 +41,7 @@ do_alloc_fast_memory
 ; d1.l	Playfield height
 ; d2.l	Playfield depth
 ; Result
-; d0.l	 playfield or 0
+; d0.l	Playfield structure, otherwise 0
 	CNOP 0,4
 do_alloc_bitmap_memory
 	moveq	#BMF_CLEAR|BMF_DISPLAYABLE|BMF_INTERLEAVED,d3 ; flags
@@ -79,6 +79,7 @@ read_VBR
 ; Input
 ; d0.l	Content VBR
 ; Result
+; no return value
 		CNOP 0,4
 write_VBR
 		or.w	#SRF_I0|SRF_I1|SRF_I2,SR ; highest interrupt level
@@ -145,7 +146,7 @@ wait_coploop
 
 ; Input
 ; a0.l	Copperlist
-; a1.l	Pointer table RGB8 colours
+; a1.l	RGB8 colours table
 ; d3.w	Offset 1st colour register
 ; d7.w	Number of colours
 ; Result
@@ -165,7 +166,7 @@ cop_init_high_colors_loop
 
 ; Input
 ; a0.l	Copperlist
-; a1.l	Pointer table RGB8 colours
+; a1.l	RGB8 colours table
 ; d3.w	Offset 1st colour register
 ; d7.w	Number of colours
 ; Result
@@ -185,7 +186,7 @@ cop_init_low_colors_loop
 
 ; Input
 ; a0.l	Colour register address
-; a1.l	Pointer table RGB8 colours
+; a1.l	RGB8 colours table
 ; d7.w	Number of colours
 ; Result
 ; no return value
@@ -202,7 +203,7 @@ cpu_init_high_colors_loop
 
 ; Input
 ; a0.l	Colour register address
-; a1.l	Pointer table RGB8 colours
+; a1.l	RGB8 colours table
 ; d7.w	Number of colours
 ; Result
 ; no return value
@@ -222,12 +223,13 @@ cpu_init_low_colors_loop
 ; d0.l	Current RGB8
 ; d6.l	Destination RGB8
 ; d7.w	Number of colours
-; a0.l	Pointer table RGB8 colours
+; a0.l	RGB8 colours table
 ; a1.l	Decrement/increment red
 ; a2.l	Decrement/increment green
 ; a4.w	Decrement/increment blue
 ; a5.l	Offset next RGB8 value
 ; Result
+; no return value
 		CNOP 0,4
 init_color_gradient_loop
 		move.l	d0,(a0)		; RGB8
